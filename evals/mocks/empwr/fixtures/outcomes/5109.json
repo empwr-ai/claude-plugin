@@ -1,0 +1,64 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5109",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5109,
+    "organizationId": 900001,
+    "title": "Product Review: Mobile Nav",
+    "startTime": "2026-11-20T10:00:00.000-08:00",
+    "endTime": "2026-11-20T10:45:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Reviewed mobile navigation options from beta feedback.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "text": "Move Settings into the profile menu.",
+        "insight": ""
+      },
+      {
+        "text": "Adopt a bottom tab bar with four tabs.",
+        "insight": ""
+      }
+    ],
+    "actionItems": [
+      {
+        "text": "Prototype the four-tab bar for Tuesday",
+        "insight": "",
+        "assignee": {
+          "name": "Morgan Diaz",
+          "email": "morgan.diaz@example.com"
+        }
+      }
+    ],
+    "risks": [],
+    "issues": [],
+    "openQuestions": [
+      {
+        "text": "Is the Inbox tab needed at launch?",
+        "insight": ""
+      }
+    ]
+  }
+}

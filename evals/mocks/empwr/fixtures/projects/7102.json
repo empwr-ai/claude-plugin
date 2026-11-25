@@ -1,0 +1,55 @@
+{
+  "project": {
+    "id": 7102,
+    "organizationId": 900001,
+    "url": "https://app.empwr.ai/o/900001/projects/7102",
+    "name": "Apollo Billing Migration",
+    "goal": "Move all Apollo customers to the new billing system by end of Q1.",
+    "goalVersion": "g7102a",
+    "briefSummary": "Billing migration. Data mapping done; pilot customers next.",
+    "executiveSummary": null,
+    "createdAt": "2026-09-01T16:00:00.000Z",
+    "updatedAt": "2026-11-12T18:10:00.000Z",
+    "members": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com",
+        "role": "owner"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com",
+        "role": "member"
+      }
+    ],
+    "milestones": [
+      {
+        "name": "Data mapping",
+        "summary": "Data mapping",
+        "detail": "",
+        "dateLabel": "November 10",
+        "status": "complete",
+        "sortOrder": 0,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "Pilot customers",
+        "summary": "Pilot customers",
+        "detail": "",
+        "dateLabel": "December 2",
+        "status": "planned",
+        "sortOrder": 1,
+        "sourceReferences": null,
+        "subItems": []
+      }
+    ],
+    "statusReport": {
+      "content": "## Health: On track\nCustomer data mapping is done. Three pilot customers move to the new billing system on December 2.",
+      "createdAt": "2026-11-19T22:00:00.000Z",
+      "updatedAt": "2026-11-19T22:00:00.000Z"
+    },
+    "context": null,
+    "integrations": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5101",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5101,
+    "organizationId": 900001,
+    "title": "Eng Standup",
+    "startTime": "2026-11-16T09:30:00.000-08:00",
+    "endTime": "2026-11-16T09:45:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Quick round of updates; no blockers raised beyond the payment SDK.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [],
+    "actionItems": [],
+    "risks": [],
+    "issues": [],
+    "openQuestions": []
+  }
+}

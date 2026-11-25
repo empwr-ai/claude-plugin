@@ -1,0 +1,55 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5103",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5103,
+    "organizationId": 900001,
+    "title": "Apollo Launch Sync",
+    "startTime": "2026-11-17T10:00:00.000-08:00",
+    "endTime": "2026-11-17T10:30:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Apollo launch timeline check-in.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "text": "Hold App Store submission to January 8.",
+        "insight": ""
+      }
+    ],
+    "actionItems": [
+      {
+        "text": "Write App Store release notes",
+        "insight": "",
+        "assignee": {
+          "name": "Morgan Diaz",
+          "email": "morgan.diaz@example.com"
+        }
+      }
+    ],
+    "risks": [],
+    "issues": [],
+    "openQuestions": []
+  }
+}

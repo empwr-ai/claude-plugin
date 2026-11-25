@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "empwr": { "type": "http", "url": "https://app.empwr.ai/api/mcp" }
+  }
+}

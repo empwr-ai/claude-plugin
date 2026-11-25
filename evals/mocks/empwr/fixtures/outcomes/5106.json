@@ -1,0 +1,46 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5106",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5106,
+    "organizationId": 900001,
+    "title": "Design Crit",
+    "startTime": "2026-11-18T16:00:00.000-08:00",
+    "endTime": "2026-11-18T16:45:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Critiqued marketing page illustrations.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "text": "Use the flat illustration style across all marketing pages.",
+        "insight": ""
+      }
+    ],
+    "actionItems": [],
+    "risks": [],
+    "issues": [],
+    "openQuestions": []
+  }
+}

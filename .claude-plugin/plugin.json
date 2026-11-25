@@ -1,0 +1,11 @@
+{
+  "name": "empwr",
+  "displayName": "Empwr.ai",
+  "version": "1.0.0",
+  "description": "Project status, meeting decisions and your open follow-ups from Empwr.ai, the AI program manager, in a conversation with Claude.",
+  "author": { "name": "Empwr.ai, Inc.", "url": "https://empwr.ai" },
+  "homepage": "https://empwr.ai",
+  "repository": "https://github.com/empwr-ai/claude-plugin",
+  "license": "MIT",
+  "keywords": ["project management", "meetings", "status reports", "action items", "Linear", "Jira", "GitHub"]
+}

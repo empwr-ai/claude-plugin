@@ -1,0 +1,72 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5102",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5102,
+    "organizationId": 900001,
+    "title": "Product Review: Checkout",
+    "startTime": "2026-11-16T14:00:00.000-08:00",
+    "endTime": "2026-11-16T14:45:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Reviewed the new checkout layout and the vendor SDK dependency.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "text": "Ship the new checkout layout behind a feature flag to 10% of traffic first.",
+        "insight": ""
+      },
+      {
+        "text": "Keep PayPal as a payment option at launch.",
+        "insight": ""
+      }
+    ],
+    "actionItems": [
+      {
+        "text": "Share the revised checkout flow with the payment vendor",
+        "insight": "",
+        "assignee": {
+          "name": "Sam Rivera",
+          "email": "sam.rivera@example.com"
+        }
+      },
+      {
+        "text": "Fix screen-reader labels on the payment form (WEB-142)",
+        "insight": "",
+        "assignee": {
+          "name": "Jordan Lee",
+          "email": "jordan.lee@example.com"
+        }
+      }
+    ],
+    "risks": [],
+    "issues": [],
+    "openQuestions": [
+      {
+        "text": "Do we launch on December 8 without the new checkout if the vendor SDK slips?",
+        "insight": ""
+      }
+    ]
+  }
+}

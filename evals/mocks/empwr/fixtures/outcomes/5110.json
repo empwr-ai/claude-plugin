@@ -1,0 +1,50 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5110",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5110,
+    "organizationId": 900001,
+    "title": "1:1 Sam / Priya",
+    "startTime": "2026-11-20T13:00:00.000-08:00",
+    "endTime": "2026-11-20T13:30:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Weekly one-on-one.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [],
+    "actionItems": [
+      {
+        "text": "Follow up with finance on Q3 budget numbers",
+        "insight": "",
+        "assignee": {
+          "name": "Sam Rivera",
+          "email": "sam.rivera@example.com"
+        }
+      }
+    ],
+    "risks": [],
+    "issues": [],
+    "openQuestions": []
+  }
+}

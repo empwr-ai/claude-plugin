@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "url": "https://app.empwr.ai/o/900001/tasks/EMP-2041/q3-budget-review",
+      "organizationId": 900001,
+      "dueAt": null,
+      "id": 9041,
+      "displayId": "EMP-2041",
+      "title": "Q3 budget review",
+      "notes": null,
+      "state": "notStarted",
+      "dueDate": "2026-11-17",
+      "createdAt": "2026-11-05T17:00:00.000Z",
+      "resolvedAt": null,
+      "assignees": [
+        {
+          "name": "Sam Rivera",
+          "email": "sam.rivera@example.com"
+        }
+      ],
+      "projects": [
+        {
+          "id": 7102,
+          "name": "Apollo Billing Migration"
+        }
+      ],
+      "meetings": [],
+      "tickets": []
+    }
+  ],
+  "pagination": {
+    "hasMore": false,
+    "nextCursor": null
+  }
+}

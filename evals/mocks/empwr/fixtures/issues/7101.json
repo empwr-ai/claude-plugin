@@ -1,0 +1,69 @@
+{
+  "exists": true,
+  "issues": [
+    {
+      "source": "linear",
+      "artifactType": "issue",
+      "key": "MOB-311",
+      "summary": "Update checkout copy for new pricing",
+      "status": "in_progress",
+      "assignee": "sam.rivera@example.com",
+      "priority": "High",
+      "url": "https://linear.example.com/northwind/issue/MOB-311",
+      "updatedAt": "2026-11-18T18:00:00.000Z",
+      "externalProject": {
+        "id": "team-mob",
+        "name": "Mobile (MOB)"
+      }
+    },
+    {
+      "source": "linear",
+      "artifactType": "issue",
+      "key": "MOB-305",
+      "summary": "Prototype four-tab navigation",
+      "status": "in_progress",
+      "assignee": "morgan.diaz@example.com",
+      "priority": "Urgent",
+      "url": "https://linear.example.com/northwind/issue/MOB-305",
+      "updatedAt": "2026-11-19T21:00:00.000Z",
+      "externalProject": {
+        "id": "team-mob",
+        "name": "Mobile (MOB)"
+      }
+    },
+    {
+      "source": "linear",
+      "artifactType": "issue",
+      "key": "MOB-298",
+      "summary": "Crash on resume from background (Android 15)",
+      "status": "backlog",
+      "assignee": null,
+      "priority": "Medium",
+      "url": "https://linear.example.com/northwind/issue/MOB-298",
+      "updatedAt": "2026-11-12T15:00:00.000Z",
+      "externalProject": {
+        "id": "team-mob",
+        "name": "Mobile (MOB)"
+      }
+    }
+  ],
+  "totalCount": 3,
+  "totalMatchingRecords": 3,
+  "truncated": false,
+  "nextCursor": null,
+  "summary": {
+    "totalIssues": 3,
+    "byStatus": {
+      "in_progress": 2,
+      "backlog": 1
+    },
+    "byPriority": {
+      "High": 1,
+      "Urgent": 1,
+      "Medium": 1
+    },
+    "byExternalProject": {
+      "Mobile (MOB)": 3
+    }
+  }
+}

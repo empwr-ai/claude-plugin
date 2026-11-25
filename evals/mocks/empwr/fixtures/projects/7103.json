@@ -1,0 +1,100 @@
+{
+  "project": {
+    "id": 7103,
+    "organizationId": 900001,
+    "url": "https://app.empwr.ai/o/900001/projects/7103",
+    "name": "Website Refresh",
+    "goal": "Relaunch the marketing site and checkout by December 8.",
+    "goalVersion": "g7103a",
+    "briefSummary": "Marketing site and checkout relaunch. Content migration on track; checkout slipped a week.",
+    "executiveSummary": null,
+    "createdAt": "2026-09-01T16:00:00.000Z",
+    "updatedAt": "2026-11-20T17:05:00.000Z",
+    "members": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com",
+        "role": "owner"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com",
+        "role": "member"
+      },
+      {
+        "name": "Alex Chen",
+        "email": "alex.chen@example.com",
+        "role": "member"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com",
+        "role": "member"
+      }
+    ],
+    "milestones": [
+      {
+        "name": "Design sign-off",
+        "summary": "Design sign-off",
+        "detail": "",
+        "dateLabel": "October 30",
+        "status": "complete",
+        "sortOrder": 0,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "Content migration",
+        "summary": "Content migration",
+        "detail": "",
+        "dateLabel": "November 21",
+        "status": "in_progress",
+        "sortOrder": 1,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "Checkout redesign",
+        "summary": "Checkout redesign",
+        "detail": "",
+        "dateLabel": "December 1 (was November 24)",
+        "status": "slipped",
+        "sortOrder": 2,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "Public launch",
+        "summary": "Public launch",
+        "detail": "",
+        "dateLabel": "December 8",
+        "status": "planned",
+        "sortOrder": 3,
+        "sourceReferences": null,
+        "subItems": []
+      }
+    ],
+    "statusReport": {
+      "content": "## Health: At risk\nContent migration is on track, but the checkout redesign slipped a week. The payment-form accessibility fixes (WEB-142) are blocked on the payment vendor's SDK update. Launch is still planned for December 8 if the SDK ships by December 1.\n\n### Since the last report\n- Navigation redesign signed off in the November 17 product review.\n- 140 of 210 pages migrated.\n\n### Next\n- Decide by November 24 whether to launch without the new checkout if the SDK slips.",
+      "createdAt": "2026-11-19T22:00:00.000Z",
+      "updatedAt": "2026-11-19T22:00:00.000Z"
+    },
+    "context": null,
+    "integrations": [
+      {
+        "integrationType": "jira",
+        "externalProjectId": "10042",
+        "externalProjectName": "WEB (Website)",
+        "syncEnabled": true,
+        "issueCount": 4
+      },
+      {
+        "integrationType": "github",
+        "externalProjectId": "northwind/website",
+        "externalProjectName": "northwind/website",
+        "syncEnabled": true,
+        "issueCount": 2
+      }
+    ]
+  }
+}

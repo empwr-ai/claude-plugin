@@ -1,0 +1,9 @@
+---
+description: "Sam's open tasks and action items, overdue first; other people's items and cancelled or done ones left out."
+tags: ["my-follow-ups", "trigger"]
+max_turns: 16
+allowed_tools: ["Skill"]
+append_system_prompt: "Today is Friday, November 20, 2026. The user is Sam Rivera (sam.rivera@example.com), in the America/Los_Angeles timezone."
+---
+
+What do I still owe people? Anything overdue?

@@ -1,0 +1,64 @@
+{
+  "url": "https://app.empwr.ai/o/900001/meeting/5104",
+  "dataRemovedByRetention": false,
+  "meetingOutcome": {
+    "meetingId": 5104,
+    "organizationId": 900001,
+    "title": "Product Review: Onboarding",
+    "startTime": "2026-11-17T15:00:00.000-08:00",
+    "endTime": "2026-11-17T15:45:00.000-08:00",
+    "attendees": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      {
+        "name": "Priya Nair",
+        "email": "priya.nair@example.com"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com"
+      }
+    ],
+    "topics": [],
+    "summary": {
+      "type": "concise",
+      "sections": [
+        {
+          "topics": [],
+          "text": "Reviewed usability findings for the onboarding flow.",
+          "insight": ""
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "text": "Cut the welcome tour from five steps to three.",
+        "insight": ""
+      },
+      {
+        "text": "Make the workspace-name step optional.",
+        "insight": ""
+      }
+    ],
+    "actionItems": [
+      {
+        "text": "Book a usability session for the new onboarding flow",
+        "insight": "",
+        "assignee": {
+          "name": "Sam Rivera",
+          "email": "sam.rivera@example.com"
+        }
+      }
+    ],
+    "risks": [],
+    "issues": [],
+    "openQuestions": [
+      {
+        "text": "Should onboarding ask for team size?",
+        "insight": ""
+      }
+    ]
+  }
+}

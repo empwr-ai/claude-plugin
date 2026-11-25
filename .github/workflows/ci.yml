@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.302
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - run: claude plugin validate --strict .
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No internal hostnames, paths, IDs or addresses
+        run: |
+          status=0
+          fail() { echo "::error::$1"; status=1; }
+          files=$(git ls-files ':!.github/workflows/ci.yml')
+
+          # Internal hosts and services.
+          if grep -nEi 'onrender\.com|render\.com/|localhost|127\.0\.0\.1|\.internal\b|bastion|eai-db|staging\.empwr|dev\.empwr|\.vercel\.app' $files; then
+            fail "internal hostname"
+          fi
+
+          # The only Empwr hosts the plugin may name.
+          if grep -nEo '[a-z0-9.-]*empwr\.ai' $files | grep -vE ':(app\.empwr\.ai|www\.empwr\.ai|empwr\.ai)$'; then
+            fail "unexpected empwr.ai host"
+          fi
+
+          # The private application repository and its source paths.
+          if grep -nE 'empwr-ai/eai\b|\bsrc/(server|domain|db|utils|workers|app|pages)/' $files; then
+            fail "reference to the private application repository"
+          fi
+
+          # Email addresses at empwr.ai other than the support contact.
+          if grep -nEo '[A-Za-z0-9._%+-]+@empwr\.ai' $files | grep -v ':help@empwr\.ai$'; then
+            fail "internal email address"
+          fi
+
+          # Eval data uses only the synthetic organization 900001.
+          if grep -nE 'app\.empwr\.ai/o/[0-9]+' $files | grep -vE 'app\.empwr\.ai/o/900001(/|$|")'; then
+            fail "organization ID other than the synthetic 900001 in a URL"
+          fi
+          if grep -nE '"?organizationId"?: *[0-9]+' $files | grep -vE '"?organizationId"?: *900001\b'; then
+            fail "organizationId other than the synthetic 900001"
+          fi
+
+          # People in eval data use example.com addresses.
+          if grep -rnEo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]+' evals | grep -vE '@example\.com$'; then
+            fail "eval data address outside example.com"
+          fi
+
+          exit $status
+
+  eval:
+    needs: [validate, hygiene]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      - name: Run evals with a no-plugin baseline
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          claude plugin eval . \
+            --trust-plugin \
+            --json results.json \
+            --model claude-sonnet-5-5 \
+            --judge-model claude-haiku-5-5 \
+            --threshold 0.8 \
+            --concurrency 4 \
+            --max-cost-usd 40 \
+            --no-publish
+      - name: The plugin beats the baseline
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          jq -e '.aggregates.meanDelta > 0' results.json
+          jq -r '.cases[] | [.name, (.aggregates.score|tostring), ((.aggregates.delta // "n/a")|tostring)] | @tsv' results.json
+      - uses: actions/upload-artifact@v4
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: eval-results
+          path: |
+            results.json
+            evals/results/

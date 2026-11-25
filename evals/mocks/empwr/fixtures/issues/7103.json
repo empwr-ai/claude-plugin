@@ -1,0 +1,118 @@
+{
+  "exists": true,
+  "issues": [
+    {
+      "source": "jira",
+      "artifactType": "issue",
+      "key": "WEB-142",
+      "summary": "Payment form fails screen-reader checks",
+      "status": "Blocked",
+      "assignee": "jordan.lee@example.com",
+      "priority": null,
+      "url": "https://jira.example.com/browse/WEB-142",
+      "updatedAt": "2026-11-19T19:12:00.000Z",
+      "externalProject": {
+        "id": "10042",
+        "name": "WEB (Website)"
+      }
+    },
+    {
+      "source": "github",
+      "artifactType": "pullRequest",
+      "key": "northwind/website#88",
+      "summary": "Add new checkout layout",
+      "status": "draft",
+      "assignee": "jlee-dev",
+      "priority": null,
+      "url": "https://github.example.com/northwind/website/pull/88",
+      "updatedAt": "2026-11-19T17:30:00.000Z",
+      "externalProject": {
+        "id": "northwind/website",
+        "name": "northwind/website"
+      }
+    },
+    {
+      "source": "jira",
+      "artifactType": "issue",
+      "key": "WEB-139",
+      "summary": "Migrate pricing page content",
+      "status": "In Progress",
+      "assignee": "alex.chen@example.com",
+      "priority": null,
+      "url": "https://jira.example.com/browse/WEB-139",
+      "updatedAt": "2026-11-18T23:02:00.000Z",
+      "externalProject": {
+        "id": "10042",
+        "name": "WEB (Website)"
+      }
+    },
+    {
+      "source": "jira",
+      "artifactType": "issue",
+      "key": "WEB-147",
+      "summary": "Cookie banner copy for EU visitors",
+      "status": "To Do",
+      "assignee": "priya.nair@example.com",
+      "priority": null,
+      "url": "https://jira.example.com/browse/WEB-147",
+      "updatedAt": "2026-11-18T16:45:00.000Z",
+      "externalProject": {
+        "id": "10042",
+        "name": "WEB (Website)"
+      }
+    },
+    {
+      "source": "github",
+      "artifactType": "issue",
+      "key": "northwind/website#57",
+      "summary": "Broken hero image on /about",
+      "status": "open",
+      "assignee": null,
+      "priority": null,
+      "url": "https://github.example.com/northwind/website/issues/57",
+      "updatedAt": "2026-11-17T20:10:00.000Z",
+      "externalProject": {
+        "id": "northwind/website",
+        "name": "northwind/website"
+      }
+    },
+    {
+      "source": "jira",
+      "artifactType": "issue",
+      "key": "WEB-131",
+      "summary": "Navigation redesign",
+      "status": "Done",
+      "assignee": "priya.nair@example.com",
+      "priority": null,
+      "url": "https://jira.example.com/browse/WEB-131",
+      "updatedAt": "2026-11-17T22:00:00.000Z",
+      "externalProject": {
+        "id": "10042",
+        "name": "WEB (Website)"
+      },
+      "closedAt": "2026-11-17T22:00:00.000Z"
+    }
+  ],
+  "totalCount": 6,
+  "totalMatchingRecords": 6,
+  "truncated": false,
+  "nextCursor": null,
+  "summary": {
+    "totalIssues": 6,
+    "byStatus": {
+      "Blocked": 1,
+      "draft": 1,
+      "In Progress": 1,
+      "To Do": 1,
+      "open": 1,
+      "Done": 1
+    },
+    "byPriority": {
+      "unset": 6
+    },
+    "byExternalProject": {
+      "WEB (Website)": 4,
+      "northwind/website": 2
+    }
+  }
+}

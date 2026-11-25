@@ -1,0 +1,78 @@
+{
+  "project": {
+    "id": 7101,
+    "organizationId": 900001,
+    "url": "https://app.empwr.ai/o/900001/projects/7101",
+    "name": "Apollo Mobile Launch",
+    "goal": "Ship the Apollo mobile app to both app stores by January 15.",
+    "goalVersion": "g7101a",
+    "briefSummary": "Mobile app launch. Beta feedback in; navigation redesign underway.",
+    "executiveSummary": null,
+    "createdAt": "2026-09-01T16:00:00.000Z",
+    "updatedAt": "2026-11-19T21:40:00.000Z",
+    "members": [
+      {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com",
+        "role": "owner"
+      },
+      {
+        "name": "Morgan Diaz",
+        "email": "morgan.diaz@example.com",
+        "role": "member"
+      },
+      {
+        "name": "Jordan Lee",
+        "email": "jordan.lee@example.com",
+        "role": "member"
+      }
+    ],
+    "milestones": [
+      {
+        "name": "Beta feedback round",
+        "summary": "Beta feedback round",
+        "detail": "",
+        "dateLabel": "November 14",
+        "status": "complete",
+        "sortOrder": 0,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "Navigation redesign",
+        "summary": "Navigation redesign",
+        "detail": "",
+        "dateLabel": "December 5",
+        "status": "in_progress",
+        "sortOrder": 1,
+        "sourceReferences": null,
+        "subItems": []
+      },
+      {
+        "name": "App Store submission",
+        "summary": "App Store submission",
+        "detail": "",
+        "dateLabel": "January 8",
+        "status": "planned",
+        "sortOrder": 2,
+        "sourceReferences": null,
+        "subItems": []
+      }
+    ],
+    "statusReport": {
+      "content": "## Health: On track\nBeta feedback is in and the four-tab navigation is being prototyped. App Store submission is planned for January 8.",
+      "createdAt": "2026-11-19T22:00:00.000Z",
+      "updatedAt": "2026-11-19T22:00:00.000Z"
+    },
+    "context": null,
+    "integrations": [
+      {
+        "integrationType": "linear",
+        "externalProjectId": "team-mob",
+        "externalProjectName": "Mobile (MOB)",
+        "syncEnabled": true,
+        "issueCount": 3
+      }
+    ]
+  }
+}

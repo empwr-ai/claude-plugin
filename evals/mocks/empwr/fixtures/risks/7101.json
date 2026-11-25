@@ -1,0 +1,17 @@
+{
+  "risks": [
+    {
+      "id": 8811,
+      "shortDescription": "Navigation redesign could push App Store submission",
+      "detailedDescription": "The four-tab navigation is still being prototyped; a second usability round would move submission past January 8.",
+      "severity": "moderate",
+      "status": "active",
+      "sourceReferences": null,
+      "lastReaffirmedAt": "2026-11-19T22:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "hasMore": false,
+    "nextCursor": null
+  }
+}
