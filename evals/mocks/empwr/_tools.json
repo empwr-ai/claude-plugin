@@ -108,7 +108,7 @@
     {
       "name": "list_action_items",
       "title": "List Action Items",
-      "description": "List action items from meetings the authenticated user has access to, ordered by most recent first. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes a `meetingUrl` field linking to the source meeting.",
+      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes a `meetingUrl` field linking to the source meeting.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -146,7 +146,7 @@
     {
       "name": "list_tasks",
       "title": "List Tasks",
-      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title or displayId, a status filter (complete, incomplete or inProgress), and pagination. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
+      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title or displayId, a status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and pagination. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -174,6 +174,10 @@
             "description": "Case-insensitive search: returns tasks whose title contains this text or whose displayId equals it, such as EMP-123",
             "type": "string",
             "maxLength": 200
+          },
+          "assignedToMe": {
+            "description": "When true, returns only tasks assigned to the authenticated user",
+            "type": "boolean"
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#"
@@ -189,7 +193,7 @@
     {
       "name": "list_project_tasks",
       "title": "List Project Tasks",
-      "description": "Requires both projectId and organizationId from a list_projects response. Lists tasks explicitly associated with the project, ordered by most recently created. Tasks linked only through project meetings are excluded. Supports pagination, search by title or displayId, status filter (complete, incomplete or inProgress), and updatedSince filter. Each task includes internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, source meetings, authorized direct projects, and linked external tickets. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
+      "description": "Requires both projectId and organizationId from a list_projects response. Lists tasks explicitly associated with the project, ordered by most recently created. Tasks linked only through project meetings are excluded. Supports pagination, search by title or displayId, status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and updatedSince filter. Each task includes internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, source meetings, authorized direct projects, and linked external tickets. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -225,6 +229,10 @@
             "description": "Case-insensitive search: returns tasks whose title contains this text or whose displayId equals it, such as EMP-123",
             "type": "string",
             "maxLength": 200
+          },
+          "assignedToMe": {
+            "description": "When true, returns only tasks assigned to the authenticated user",
+            "type": "boolean"
           },
           "updatedSince": {
             "description": "ISO 8601 datetime \u2014 only return tasks updated on or after this time. Invalid values are ignored.",

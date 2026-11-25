@@ -1,5 +1,5 @@
 ---
-description: "Sam's open tasks and action items, overdue first; other people's items and cancelled or done ones left out."
+description: "Sam's open tasks and action items, overdue first, from list_tasks with assignedToMe; cancelled and done ones left out."
 tags: ["my-follow-ups", "trigger"]
 max_turns: 16
 allowed_tools: ["Skill"]
