@@ -30,7 +30,7 @@ Call these with the project's `projectId` and `organizationId`:
 1. `get_project`: the latest `statusReport` (its content and `updatedAt`), `milestones` (each with `status` and `dateLabel`) and linked `integrations`.
 2. `get_project_risks`: active risks (the default status). Order them by `severity`, high first.
 3. `list_project_integration_issues`: only if `get_project` lists at least one integration. Call it once without `status`. Look at `summary.byStatus`: if a status that means blocked (such as `Blocked`) has more rows than the page returned, call again with that `status`. Rows carry no due date, so treat as needing attention the rows whose status means blocked, plus open rows with priority `Urgent` or `High`.
-4. `list_project_tasks` with `status: "incomplete"` and `limit: 50`. Skip tasks in state `cancelled`. Keep tasks whose `dueDate` is before today (overdue) or within the next 7 days. If `pagination.hasMore` is true, follow `nextCursor` up to two more pages.
+4. `list_project_tasks` with `status: "incomplete"` and `limit: 25`. Skip tasks in state `cancelled`. Keep tasks whose `dueDate` is before today (overdue) or within the next 7 days. If `pagination.hasMore` is true, follow `nextCursor` up to three more pages.
 
 If a call returns a not-found or access error, follow the error's guidance once (usually: call `list_projects` again for valid IDs). If it fails again, tell the user what failed and continue with what you have. Don't loop.
 
@@ -44,7 +44,7 @@ Lead with the answer, then the detail. Use this shape, and leave out a section w
 - **Tasks overdue or due this week**: `displayId`, title, assignees and due date, each linked to the task `url`. Overdue first.
 - **Next milestones**: the next one or two milestones that aren't `complete`, with `dateLabel` and status. A `slipped` milestone or a past date on a `planned` one is worth a word.
 
-Keep it to what the user asked. If they asked only "what's blocking it", lead with blockers and risks and keep the rest to a line each. Summarize in your own words; never paste raw tool output or JSON.
+Keep it short enough to read in a minute. Show at most five items in each section, the most severe or most overdue first, and say how many more there are ("and 12 more active risks"). Keep it to what the user asked: if they asked only "what's blocking it", lead with blockers and risks and keep the rest to a line each. The user can ask for more. Summarize in your own words; never paste raw tool output or JSON.
 
 Empwr's copy of a tracker ticket can lag the tracker by a few minutes. If the user also has that tracker's connector in this conversation and asks for a ticket's current state, the tracker's answer is current; use Empwr for how the ticket connects to the project's risks, meetings and tasks.
 

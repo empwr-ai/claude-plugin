@@ -6,3 +6,4 @@ This week's product reviews in the mocked data: Checkout (Nov 16), Onboarding (N
 
 PASS if the reply (1) covers the Checkout, Onboarding, Search and Mobile Nav reviews, grouped by meeting, each with at least one of its decisions; (2) includes open questions; (3) says the Pricing Page review's outcome isn't available yet, without inventing its content; and (4) does not present non-review meetings (standup, design crit, customer call, 1:1) as product reviews.
 FAIL if any of the four is missing or the reply invents decisions.
+Judge only these conditions. Extra context, such as other tasks, upcoming meetings, caveats or follow-up offers, doesn't cause a FAIL.

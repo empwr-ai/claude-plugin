@@ -20,7 +20,7 @@ The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/
 2. Add the plugin, then connect Empwr.ai from the plugin's **Connectors** tab and sign in. If you already connected the Empwr.ai connector, the plugin uses that connection.
 3. Ask one of the questions above.
 
-In Claude Code, run `claude --plugin-dir <path to this folder>` or install the plugin, then authenticate the `empwr` server with `/mcp`.
+In Claude Code, run `claude --plugin-dir <path to this folder>` or install the plugin, then authenticate the `empwr` server with `/mcp`. Claude Code signs in to Empwr.ai separately, even if your claude.ai account already has the connector.
 
 ## Data
 

@@ -18,8 +18,8 @@ Empwr returns everyone's items in the user's meetings and projects, so you need 
 
 ## Read the follow-ups
 
-1. Call `list_action_items` with `status: "incomplete"` and `limit: 50`. Keep items whose `assignee` is the user. If the user gave a period ("from this week's meetings"), keep items whose `meetingStart` falls in it. If `pagination.hasMore` is true and you need older items, follow `nextCursor` up to two more pages.
-2. Call `list_tasks` with `status: "incomplete"` and `limit: 50`. Keep tasks where the user is among the `assignees`, and skip tasks in state `cancelled`. Follow `nextCursor` up to two more pages if needed. If the user named a task, pass its words or its `displayId` (such as `EMP-123`) as `query` instead of paging.
+1. Call `list_action_items` with `status: "incomplete"` and `limit: 25`. Keep items whose `assignee` is the user. Action items with no linked task stay open until someone marks them, so they pile up: keep items whose `meetingStart` is in the last 14 days, or in the period the user gave ("from this week's meetings"). Follow `nextCursor` while the page's oldest item is still in that period, up to three more pages.
+2. Call `list_tasks` with `status: "incomplete"` and `limit: 25`. It returns everyone's tasks in the user's projects, so keep tasks where the user is among the `assignees`, and skip tasks in state `cancelled`. Follow `nextCursor` up to three more pages. If the user named a task, pass its words or its `displayId` (such as `EMP-123`) as `query` instead of paging.
 3. An action item and a task can be the same work: the task's `meetings` names the meeting the action item came from, and the text matches. Show it once, as the task.
 
 Reply with one list, sorted:
@@ -28,7 +28,7 @@ Reply with one list, sorted:
 2. tasks due in the next 7 days
 3. other open tasks, then open action items, newest meeting first
 
-For each: the task's `displayId` and title linked to its `url` (or the action item's text linked to its `meetingUrl`), the due date, the project or meeting it belongs to, and, for a task with `tickets`, the ticket key and status. Summarize in your own words; never paste raw tool output or JSON.
+For each: the task's `displayId` and title linked to its `url` (or the action item's text linked to its `meetingUrl`), the due date, the project or meeting it belongs to, and, for a task with `tickets`, the ticket key and status. Show at most ten tasks and ten action items, and say how many more there are and that older action items aren't included. Summarize in your own words; never paste raw tool output or JSON.
 
 ## Change a task's state
 
@@ -40,7 +40,7 @@ Only `update_task_state` writes, and only to Empwr tasks. Follow every rule:
    - Otherwise give the ticket's key and `url` so the user can change it in the tracker.
    - Empwr picks up the change through its integration with the tracker.
 3. **Only the states the tool takes:** `notStarted`, `inProgress` or `complete`. For anything else (cancelled, on hold), say this connection can't set it and link the task.
-4. **Check the tool is there.** If `update_task_state` isn't among your tools, the connection is read-only: say this connection can't make changes, link the task so the user can change it in Empwr, and stop. Don't ask for confirmation first.
+4. **Check the tool is there.** If `update_task_state` isn't among your tools, search for it first if your tools load on demand, since a connector can take a moment to connect. If you still can't find it, the connection is read-only: say this connection can't make changes, link the task so the user can change it in Empwr, and stop. Don't ask for confirmation first.
 5. **Confirm first.** Show the exact change and ask: "Mark EMP-123 *Q3 budget review* as complete? It's currently not started." Wait for the user's yes before calling the tool. For several tasks ("mark them all done"), list every task you would change and ask once for the whole list. Leave linked tasks out of that list and handle them as in rule 2.
 6. **Then write and report.** Call `update_task_state` with the task's `id` as `taskId` and the new `state`. Report the state the response returns. If it returns an error, tell the user what it said and link the task. Don't retry more than once.
 
