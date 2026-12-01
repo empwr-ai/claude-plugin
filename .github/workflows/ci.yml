@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Pushes to main run the paid evals, so let each one finish.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   CLAUDE_CODE_VERSION: 2.1.332
@@ -77,7 +78,7 @@ jobs:
   # never get a token.
   eval:
     needs: [validate, hygiene]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANTHROPIC_FEDERATION_RULE_ID != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -88,6 +89,8 @@ jobs:
       ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -127,6 +130,18 @@ jobs:
             --concurrency 4 \
             --max-cost-usd 40 \
             --no-publish
+      # An expired token, or a session that didn't inherit it, shows up as low scores
+      # unless it's named here.
+      - name: Fail clearly on authentication errors
+        if: always() && hashFiles('results.json') != ''
+        run: |
+          partial=$(jq -r '.partialReason // empty' results.json)
+          auth_errors=$(jq '[.cases[].arms[][] | select((.error // "") | test("auth|log ?in|401|403"; "i"))] | length' results.json)
+          if [ "$partial" = "auth_failed" ] || [ "$auth_errors" -gt 0 ]; then
+            echo "::error::$auth_errors eval runs failed to authenticate (partial: ${partial:-no}). The Anthropic token expired mid-run, or the eval sessions didn't inherit it. These are not skill scores."
+            jq -r '.cases[] | .name as $n | .arms[][] | select((.error // "") != "") | $n + ": " + .error' results.json | head -20
+            exit 1
+          fi
       - name: The plugin beats the baseline
         run: |
           jq -e '.aggregates.meanDelta > 0' results.json
