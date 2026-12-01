@@ -46,6 +46,8 @@ Lead with the answer, then the detail. Use this shape, and leave out a section w
 
 Keep it short enough to read in a minute. Show at most five items in each section, the most severe or most overdue first, and say how many more there are ("and 12 more active risks"). Keep it to what the user asked: if they asked only "what's blocking it", lead with blockers and risks and keep the rest to a line each. The user can ask for more. Summarize in your own words; never paste raw tool output or JSON.
 
+End with one short question offering one or two next steps in Empwr, each naming the real thing: for example, a recap of the meetings behind the top risk, or the user's own tasks on this project. Offer only reads here; the user asks for changes.
+
 Empwr's copy of a tracker ticket can lag the tracker by a few minutes. If the user also has that tracker's connector in this conversation and asks for a ticket's current state, the tracker's answer is current; use Empwr for how the ticket connects to the project's risks, meetings and tasks.
 
 ## Changes
