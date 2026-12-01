@@ -27,6 +27,8 @@ Reply with the tasks first, then the action items:
 
 If the user asked only about meeting action items, lead with those instead. Show at most ten tasks and ten action items, and say how many more there are and that older action items aren't included. Summarize in your own words; never paste raw tool output or JSON.
 
+End with one short question offering one or two next steps in Empwr, each naming the real thing: for example, the status of the project with the most open tasks, or a recap of the meeting a task came from. Offer only reads here; the user asks for changes.
+
 ## Change a task's state
 
 Only `update_task_state` writes, and only to Empwr tasks. Follow every rule:
