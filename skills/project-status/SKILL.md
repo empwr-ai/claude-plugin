@@ -40,7 +40,7 @@ Lead with the answer, then the detail. Use this shape, and leave out a section w
 
 - **[Project name](project url)**: a one-line health summary taken from the latest status report, with the report's date. If there is no status report, say so.
 - **Risks**: each active risk's short description and severity; for a high-severity risk, one clause of its detail.
-- **Blocked or urgent tickets**: key, title, status and assignee, each key linked to its `url`. Note the tracker (Jira, Linear or GitHub).
+- **Blocked or urgent tickets**: key, title, status and assignee, each key linked to its `url`. Note the tracker (Jira, Linear or GitHub). A ticket's `assignee` is an email, or a login for GitHub. Show the person's name by matching the email to the project's `members` from `get_project`. If no member matches, show the email or login in full; never shorten it.
 - **Tasks overdue or due this week**: `displayId`, title, assignees and due date, each linked to the task `url`. Overdue first.
 - **Next milestones**: the next one or two milestones that aren't `complete`, with `dateLabel` and status. A `slipped` milestone or a past date on a `planned` one is worth a word.
 
