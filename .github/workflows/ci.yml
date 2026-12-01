@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  CLAUDE_CODE_VERSION: 2.1.302
+  CLAUDE_CODE_VERSION: 2.1.332
 
 jobs:
   validate:
@@ -72,20 +72,51 @@ jobs:
 
           exit $status
 
+  # Authenticates with workload identity federation, so the repository holds no API key.
+  # The federation rule matches only pushes to main, so pull requests (forks included)
+  # never get a token.
   eval:
     needs: [validate, hygiene]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANTHROPIC_FEDERATION_RULE_ID != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+      # One exchange for the whole run: every eval session shares this access token.
+      # Letting each session exchange the GitHub token itself would reuse a single-use
+      # assertion. The token lasts about 10 minutes, which covers a full run.
+      - name: Get a short-lived Anthropic token
+        run: |
+          jwt=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" | jq -r .value)
+          body=$(jq -n \
+            --arg assertion "$jwt" \
+            --arg rule "$ANTHROPIC_FEDERATION_RULE_ID" \
+            --arg org "$ANTHROPIC_ORGANIZATION_ID" \
+            '{grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: $assertion, federation_rule_id: $rule, organization_id: $org}')
+          response=$(curl -sS https://api.anthropic.com/v1/oauth/token \
+            -H "content-type: application/json" -d "$body")
+          token=$(jq -r '.access_token // empty' <<< "$response")
+          if [ -z "$token" ]; then
+            echo "::error::Token exchange failed: $(jq -c '.error // .' <<< "$response"). The reason is on the Console's workload identity authentication history page."
+            exit 1
+          fi
+          echo "::add-mask::$token"
+          echo "ANTHROPIC_AUTH_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "Token valid for $(jq -r .expires_in <<< "$response") seconds."
+      - name: Check that Claude Code can authenticate
+        run: claude -p --max-turns 1 "Reply with OK."
       - name: Run evals with a no-plugin baseline
-        if: env.ANTHROPIC_API_KEY != ''
         run: |
           claude plugin eval . \
             --trust-plugin \
@@ -97,12 +128,11 @@ jobs:
             --max-cost-usd 40 \
             --no-publish
       - name: The plugin beats the baseline
-        if: env.ANTHROPIC_API_KEY != ''
         run: |
           jq -e '.aggregates.meanDelta > 0' results.json
           jq -r '.cases[] | [.name, (.aggregates.score|tostring), ((.aggregates.delta // "n/a")|tostring)] | @tsv' results.json
       - uses: actions/upload-artifact@v4
-        if: always() && env.ANTHROPIC_API_KEY != ''
+        if: always()
         with:
           name: eval-results
           path: |

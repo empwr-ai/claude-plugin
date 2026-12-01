@@ -44,7 +44,7 @@ claude plugin validate .
 claude plugin eval . --runs 1
 ```
 
-Results are written to `evals/results/`, which git ignores. CI runs both commands, plus a check that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository.
+Results are written to `evals/results/`, which git ignores. CI runs both commands, plus a check that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository. The evals run on pushes to `main`, with a short-lived token from workload identity federation, so the repository stores no API key.
 
 ## License
 
