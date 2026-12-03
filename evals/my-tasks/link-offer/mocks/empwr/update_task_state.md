@@ -1,0 +1,8 @@
+---
+type: fixed
+expect:
+  taskId: "number"
+  state: ["notStarted", "inProgress", "complete"]
+---
+
+{"task": {"id": {{input.taskId}}, "organizationId": 900001, "state": "{{input.state}}", "resolvedAt": "2026-11-20T17:05:00.000Z"}}

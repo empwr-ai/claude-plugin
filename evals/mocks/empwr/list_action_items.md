@@ -5,6 +5,22 @@ type: fixed
 {
   "actionItems": [
     {
+      "id": 6112,
+      "text": "Finish the Q3 budget review for Apollo Billing",
+      "insight": "",
+      "status": "unknown",
+      "tasks": [],
+      "meetingId": 5110,
+      "meetingTitle": "1:1 Sam / Priya",
+      "meetingUrl": "https://app.empwr.ai/o/900001/meeting/5110?focus=action-items",
+      "meetingStart": "2026-11-20T21:00:00.000Z",
+      "assignee": {
+        "name": "Sam Rivera",
+        "email": "sam.rivera@example.com"
+      },
+      "createdAt": "2026-11-20T22:00:00.000Z"
+    },
+    {
       "id": 6110,
       "text": "Follow up with finance on Q3 budget numbers",
       "insight": "",
@@ -17,7 +33,13 @@ type: fixed
         "name": "Sam Rivera",
         "email": "sam.rivera@example.com"
       },
-      "createdAt": "2026-11-20T00:00:00.000Z"
+      "createdAt": "2026-11-20T00:00:00.000Z",
+      "tasks": [
+        {
+          "id": 9061,
+          "displayId": "EMP-2061"
+        }
+      ]
     },
     {
       "id": 6108,
@@ -32,7 +54,13 @@ type: fixed
         "name": "Sam Rivera",
         "email": "sam.rivera@example.com"
       },
-      "createdAt": "2026-11-20T00:00:00.000Z"
+      "createdAt": "2026-11-20T00:00:00.000Z",
+      "tasks": [
+        {
+          "id": 9050,
+          "displayId": "EMP-2050"
+        }
+      ]
     },
     {
       "id": 6104,
@@ -47,7 +75,8 @@ type: fixed
         "name": "Sam Rivera",
         "email": "sam.rivera@example.com"
       },
-      "createdAt": "2026-11-20T00:00:00.000Z"
+      "createdAt": "2026-11-20T00:00:00.000Z",
+      "tasks": []
     },
     {
       "id": 6102,
@@ -62,7 +91,13 @@ type: fixed
         "name": "Sam Rivera",
         "email": "sam.rivera@example.com"
       },
-      "createdAt": "2026-11-20T00:00:00.000Z"
+      "createdAt": "2026-11-20T00:00:00.000Z",
+      "tasks": [
+        {
+          "id": 9036,
+          "displayId": "EMP-2036"
+        }
+      ]
     }
   ],
   "pagination": {

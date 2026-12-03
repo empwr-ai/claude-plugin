@@ -40,7 +40,7 @@
     {
       "name": "get_meeting_outcome",
       "title": "Get Meeting Outcome",
-      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
+      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Each action item also includes its id and a `tasks` array of the linked tasks the caller can see, as { id, displayId }. `projects` lists the active projects the meeting is linked to that the caller belongs to, as { id, organizationId, name }. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -108,7 +108,7 @@
     {
       "name": "list_action_items",
       "title": "List Action Items",
-      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes a `meetingUrl` field linking to the source meeting.",
+      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item's `tasks` array lists the linked tasks the caller can see, as { id, displayId }. An action item's status follows all its linked tasks, including any that `tasks` leaves out. Each action item includes a `meetingUrl` field linking to the source meeting.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -460,6 +460,40 @@
         "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": true
+      }
+    },
+    {
+      "name": "link_action_item_to_task",
+      "title": "Link Action Item to Task",
+      "description": "Requires actionItemId from list_action_items or get_meeting_outcome and taskId from list_tasks or list_project_tasks. Links a meeting action item to an existing task in one of the projects the action item's meeting is linked to (projects in get_meeting_outcome): the action item's completion then follows the task, and the task lists the meeting as a source. The link is recorded in the task's history in Empwr.ai; the task's title, state and assignees don't change. Repeating the call for the same pair changes nothing and returns changed: false. Refuses an action item that is already linked to another task, and names that task when the caller can see it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          },
+          "taskId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each task object in a list_tasks or list_project_tasks response"
+          }
+        },
+        "required": [
+          "actionItemId",
+          "taskId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Link Action Item to Task",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
       }
     }
   ]
