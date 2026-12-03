@@ -35,16 +35,40 @@
     "decisions": [],
     "actionItems": [
       {
+        "id": 6112,
+        "text": "Finish the Q3 budget review for Apollo Billing",
+        "insight": "",
+        "assignee": {
+          "name": "Sam Rivera",
+          "email": "sam.rivera@example.com"
+        },
+        "tasks": []
+      },
+      {
+        "id": 6110,
         "text": "Follow up with finance on Q3 budget numbers",
         "insight": "",
         "assignee": {
           "name": "Sam Rivera",
           "email": "sam.rivera@example.com"
-        }
+        },
+        "tasks": [
+          {
+            "id": 9061,
+            "displayId": "EMP-2061"
+          }
+        ]
       }
     ],
     "risks": [],
     "issues": [],
-    "openQuestions": []
+    "openQuestions": [],
+    "projects": [
+      {
+        "id": 7102,
+        "organizationId": 900001,
+        "name": "Apollo Billing Migration"
+      }
+    ]
   }
 }

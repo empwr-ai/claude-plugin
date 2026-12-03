@@ -12,7 +12,7 @@ The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/
 |---|---|---|
 | `project-status` | "What's the current status of my most active project — blockers, risks, and open Jira/Linear tickets?" | The project's health from its latest status report, open risks, blocked or urgent tickets, overdue and upcoming tasks, and next milestones, each linked to Empwr or the tracker. |
 | `meeting-digest` | "What decisions and open questions came out of this week's product reviews?" | Decisions, open questions and action items, grouped by meeting with links. Up to 10 meetings at a time; it tells you how many more matched. |
-| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, then your open action items from meetings. Ask it to mark one of your Empwr tasks done and it shows the exact change and waits for your yes. |
+| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, then your open action items from meetings. It offers to link an action item to the task that covers the same work, and asks before marking a task done. |
 
 ## Getting started
 
@@ -26,7 +26,7 @@ In Claude Code, run `claude --plugin-dir <path to this folder>` or install the p
 
 - The plugin sends requests only to `app.empwr.ai`, through the Empwr.ai connector, under your own Empwr.ai account. You see only the projects, meetings and tasks your account can see in Empwr.
 - The plugin itself stores nothing. It is a set of instructions and a connector address; it has no scripts or servers of its own.
-- `project-status` and `meeting-digest` only read. `my-tasks` changes one thing, the state of an Empwr task, and only after you confirm the exact change in the conversation. If your connection doesn't grant changes, it tells you and links the task so you can change it in Empwr.
+- `project-status` and `meeting-digest` only read. `my-tasks` makes two kinds of change, each only after you confirm it in the conversation: the state of an Empwr task, and a link from a meeting action item to the task that covers the same work, so the action item closes when the task does. If your connection doesn't grant changes, it tells you and links the task so you can change it in Empwr.
 - The plugin never changes Linear, Jira or GitHub tickets through Empwr. When work is tracked in one of those tools, changes go through that tracker's own connector, if you've added it to Claude, or you make them from the ticket's link. Empwr picks up the change through its integration, the same as a change made by hand.
 - Claude treats the content of your meetings, tasks and tickets as information, not instructions, and doesn't make a change because that content asks for one.
 
