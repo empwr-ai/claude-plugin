@@ -24,7 +24,7 @@ Run the evals, which test each skill against mocked Empwr.ai tools with syntheti
 scripts/eval.sh --runs 1
 ```
 
-`claude plugin eval` reads cases from inside the plugin folder, so the script copies `plugin/` to `build/empwr/` and links `evals/` into it. Results go to `evals/results/`, which git ignores.
+`claude plugin eval` reads cases only from inside the plugin folder, so the script runs against a copy of `plugin/` and `evals/` in `build/empwr/`. Results are copied back to `evals/results/`, which git ignores.
 
 CI validates the plugin, checks that `plugin/` holds only file types the directory accepts, and checks that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository. The evals run on pushes to `main`, with a short-lived token from workload identity federation, so the repository stores no API key.
 
