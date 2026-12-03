@@ -28,7 +28,14 @@
       "detailedDescription": "Alex is the only editor migrating pages and is out November 26 to 28.",
       "severity": "moderate",
       "status": "active",
-      "sourceReferences": null,
+      "sourceReferences": [
+        {
+          "type": "email",
+          "displayName": "Alex Chen: out November 26 to 28",
+          "url": null,
+          "snippet": "I'm out the 26th through the 28th. Nobody else is set up to migrate pages."
+        }
+      ],
       "lastReaffirmedAt": "2026-11-19T22:00:00.000Z"
     },
     {
