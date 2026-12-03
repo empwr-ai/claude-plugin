@@ -2,7 +2,7 @@
 
 Claude knows you. With Empwr, Claude knows your team.
 
-[Empwr.ai](https://empwr.ai) is an AI program manager. It turns your team's meetings, documents and trackers into a shared picture of every project: what was decided, who owns what, what's at risk and what's overdue. This plugin gives Claude that picture, so you can ask about your projects, tasks and meetings in a conversation, in chat, Cowork or Claude Code.
+[Empwr.ai](https://empwr.ai) is AI project management. It builds and manages your project plan from your team's meetings, tickets and documents, without anyone updating it: what was decided, who owns what, what's at risk and what's overdue. This plugin brings that plan into Claude, so you can ask about your projects, tasks and meetings in a conversation, in chat, Cowork or Claude Code.
 
 The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/mcp`) and adds three skills that tell Claude how to answer common questions well. Claude loads a skill when your question fits it, or you can run one directly as `/empwr:<skill>`.
 

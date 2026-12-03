@@ -2,7 +2,7 @@
   "name": "empwr",
   "displayName": "Empwr.ai",
   "version": "1.0.0",
-  "description": "Project status, your open tasks and meeting decisions from Empwr.ai, the AI program manager, in a conversation with Claude.",
+  "description": "Live project status, your open tasks and meeting decisions from Empwr.ai, in a conversation with Claude. Empwr.ai builds and manages your project plan from what actually happened.",
   "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "Empwr.ai, Inc.",
