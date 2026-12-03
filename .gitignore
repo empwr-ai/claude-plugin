@@ -4,3 +4,4 @@ results.json
 # Transcripts the eval harness writes when it resumes a case history.
 evals/**/*.jsonl
 !evals/**/history.jsonl
+build/
