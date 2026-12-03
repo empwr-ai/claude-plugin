@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-      - run: claude plugin validate --strict .
+      - run: claude plugin validate --strict plugin
 
   hygiene:
     runs-on: ubuntu-latest
@@ -37,6 +37,15 @@ jobs:
           status=0
           fail() { echo "::error::$1"; status=1; }
           files=$(git ls-files ':!.github/workflows/ci.yml')
+
+          # Claude's directory accepts only these file types in a submitted plugin.
+          if git ls-files plugin | grep -vE '\.(md|json|ya?ml|png|jpe?g)$|(^|/)LICENSE$'; then
+            fail "file type the directory doesn't accept in plugin/"
+          fi
+          if git ls-files plugin | grep -E '(^|/)(CLAUDE(\.local)?|AGENTS)\.md$'; then
+            fail "instruction file the directory doesn't accept in plugin/"
+          fi
+          cmp -s LICENSE plugin/LICENSE || fail "plugin/LICENSE differs from LICENSE"
 
           # Internal hosts and services.
           if grep -nEi 'onrender\.com|render\.com/|localhost|127\.0\.0\.1|\.internal\b|bastion|eai-db|staging\.empwr|dev\.empwr|\.vercel\.app' $files; then
@@ -121,7 +130,7 @@ jobs:
         run: claude -p --max-turns 1 "Reply with OK."
       - name: Run evals with a no-plugin baseline
         run: |
-          claude plugin eval . \
+          scripts/eval.sh \
             --trust-plugin \
             --json results.json \
             --model claude-sonnet-5-5 \
