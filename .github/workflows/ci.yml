@@ -53,7 +53,7 @@ jobs:
           fi
 
           # The only Empwr hosts the plugin may name.
-          if grep -nEo '[a-z0-9.-]*empwr\.ai' $files | grep -vE ':(app\.empwr\.ai|www\.empwr\.ai|empwr\.ai)$'; then
+          if grep -nEo '[a-z0-9.-]*empwr\.ai' $files | grep -vE ':(app\.empwr\.ai|www\.empwr\.ai|help\.empwr\.ai|empwr\.ai)$'; then
             fail "unexpected empwr.ai host"
           fi
 
