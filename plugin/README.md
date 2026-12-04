@@ -4,7 +4,7 @@ Empwr.ai keeps your team's plan current. Claude turns it into your next move. To
 
 [Empwr.ai](https://empwr.ai) is AI project management. It builds and manages your project plan — status, risks, decisions and tasks — from your team's meetings, tickets and documents, without anyone updating it. This plugin brings that plan into Claude, so you can ask about your projects, tasks and meetings in a conversation, in chat, Cowork or Claude Code.
 
-The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/mcp`) and adds three skills that tell Claude how to answer common questions well. Claude loads a skill when your question fits it, or you can run one directly as `/empwr:<skill>`.
+The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/mcp`), whose tools read and change your Empwr.ai projects, tasks and meetings, and adds three skills that tell Claude how to answer common questions well. Claude loads a skill when your question fits it, or you can run one directly as `/empwr:<skill>`.
 
 ## Skills
 
@@ -22,13 +22,21 @@ The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/
 
 In Claude Code, run `claude --plugin-dir <path to this folder>` or install the plugin, then authenticate the `empwr` server with `/mcp`. Claude Code signs in to Empwr.ai separately, even if your claude.ai account already has the connector.
 
-## Data
+## What it reads and changes
 
-- The plugin sends requests only to `app.empwr.ai`, through the Empwr.ai connector, under your own Empwr.ai account. You see only the projects, meetings and tasks your account can see in Empwr.
-- The plugin itself stores nothing. It is a set of instructions and a connector address; it has no scripts or servers of its own.
-- `project-status` and `meeting-digest` only read. `my-tasks` changes one thing, the state of an Empwr.ai task, and only after you confirm the exact change in the conversation. If your connection doesn't grant changes, it tells you and links the task so you can change it in Empwr.ai.
-- The plugin never changes Linear, Jira or GitHub tickets through Empwr.ai. When work is tracked in one of those tools, changes go through that tracker's own connector, if you've added it to Claude, or you make them from the ticket's link. Empwr.ai picks up the change through its integration, the same as a change made by hand.
-- Claude treats the content of your meetings, tasks and tickets as information, not instructions, and doesn't make a change because that content asks for one.
+The plugin adds the Empwr.ai connector at `app.empwr.ai`. The connector both reads and writes. Its tools read your projects, meetings with their outcomes and transcripts, tasks and comments, risks, documents and message transcripts. Its tools also make these changes in Empwr.ai:
+
+- create and update projects, and link meetings to projects or unlink them
+- create and update tasks, assign them, comment on them and change their state
+- link Linear, Jira or GitHub tickets and meeting action items to tasks, or unlink them
+- resolve and reopen project risks
+
+Claude can use any of these tools when you ask. Your Claude settings decide whether it asks you before each one. The tools act as you, with your Empwr.ai account's access, and people who can see the project or task see the changes.
+
+- **Linked tickets.** Changing the state of a task that's linked to a Linear, Jira or GitHub ticket also changes the ticket, through Empwr.ai's integration with that tracker. Linking or unlinking a ticket doesn't change the ticket.
+- **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr.ai task with no linked ticket, and only after you confirm the exact change in the conversation. For a task linked to a ticket, it sends you to the tracker's own connector, if you've added it to Claude, or to the ticket's link. If your connection can't make changes, it tells you and links the task so you can change it in Empwr.ai.
+- **No code of its own.** The plugin is a set of instructions and the connector's address. It has no scripts or servers of its own.
+- **Instructions in your data.** Claude treats the content of your meetings, tasks and tickets as information, not instructions, and doesn't make a change because that content asks for one.
 
 Read the [Empwr.ai privacy policy](https://www.empwr.ai/privacy-policy) and [terms](https://www.empwr.ai/terms). For help, email [help@empwr.ai](mailto:help@empwr.ai).
 
