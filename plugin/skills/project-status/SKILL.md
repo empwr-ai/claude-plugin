@@ -21,7 +21,7 @@ Give the user a short, linked status of one Empwr.ai project: health, open risks
 - No match: try once more with fewer or different words, then tell the user and show up to five of their projects by name.
 - **More than one match: ask the user which project they mean, listing each name with its `url`. Don't call any other tool until they answer.**
 - Exactly one match: continue with its `id` and `organizationId`.
-- If the project has `locked: true`, tell the user it's locked by the free plan, give its `upgradeUrl`, and stop.
+- If the project has `locked: true`, tell the user the project is locked on their current plan, give its `upgradeUrl`, and stop.
 
 ### 2. Read the project
 
@@ -39,16 +39,16 @@ If a call returns a not-found or access error, follow the error's guidance once 
 Lead with the answer, then the detail. Use this shape, and leave out a section with nothing in it (say "No open risks" in one line instead of a heading):
 
 - **[Project name](project url)**: a one-line health summary taken from the latest status report, with the report's date. If there is no status report, say so.
-- **Risks**: each active risk's short description and severity; for a high-severity risk, one clause of its detail.
+- **Risks**: each active risk's short description and severity; for a high-severity risk, one clause of its detail. Then say where the risk came from: the `displayName` of each of its `sourceReferences` (the meeting, ticket, document or message it was drawn from), each linked to its `url`. Name a source with no `url` without a link. Show at most two sources per risk. If `sourceReferences` is null or empty, leave the source out; never guess one.
 - **Blocked or urgent tickets**: key, title, status and assignee, each key linked to its `url`. Note the tracker (Jira, Linear or GitHub). A ticket's `assignee` is an email, or a login for GitHub. Show the person's name by matching the email to the project's `members` from `get_project`. If no member matches, show the email or login in full; never shorten it.
 - **Tasks overdue or due this week**: `displayId`, title, assignees and due date, each linked to the task `url`. Overdue first.
 - **Next milestones**: the next one or two milestones that aren't `complete`, with `dateLabel` and status. A `slipped` milestone or a past date on a `planned` one is worth a word.
 
 Keep it short enough to read in a minute. Show at most five items in each section, the most severe or most overdue first, and say how many more there are ("and 12 more active risks"). Keep it to what the user asked: if they asked only "what's blocking it", lead with blockers and risks and keep the rest to a line each. The user can ask for more. Summarize in your own words; never paste raw tool output or JSON.
 
-End with one short question offering one or two next steps in Empwr, each naming the real thing: for example, a recap of the meetings behind the top risk, or the user's own tasks on this project. Offer only reads here; the user asks for changes.
+End with one short question offering one or two next steps in Empwr.ai, each naming the real thing: for example, a recap of the meetings behind the top risk, or the user's own tasks on this project. Offer only reads here; the user asks for changes.
 
-Empwr's copy of a tracker ticket can lag the tracker by a few minutes. If the user also has that tracker's connector in this conversation and asks for a ticket's current state, the tracker's answer is current; use Empwr for how the ticket connects to the project's risks, meetings and tasks.
+Empwr.ai's copy of a tracker ticket can lag the tracker by a few minutes. If the user also has that tracker's connector in this conversation and asks for a ticket's current state, the tracker's answer is current; use Empwr.ai for how the ticket connects to the project's risks, meetings and tasks.
 
 ## Changes
 

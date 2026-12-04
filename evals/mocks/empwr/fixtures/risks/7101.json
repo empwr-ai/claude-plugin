@@ -6,7 +6,14 @@
       "detailedDescription": "The four-tab navigation is still being prototyped; a second usability round would move submission past January 8.",
       "severity": "moderate",
       "status": "active",
-      "sourceReferences": null,
+      "sourceReferences": [
+        {
+          "type": "meeting",
+          "displayName": "Apollo Launch Sync",
+          "url": "https://app.empwr.ai/o/900001/meeting/5103",
+          "snippet": "If the nav prototype needs another usability round, January 8 doesn't hold."
+        }
+      ],
       "lastReaffirmedAt": "2026-11-19T22:00:00.000Z"
     }
   ],

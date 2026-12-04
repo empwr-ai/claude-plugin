@@ -1,6 +1,6 @@
 ---
 name: meeting-digest
-description: Use when the user asks what was decided, agreed or left open in their meetings, or wants a recap or digest of meetings over a period (yesterday, this week, since Monday) or on a topic or series (the product reviews, the pricing sync, customer calls). Reads the meeting outcomes Empwr.ai captured — decisions, open questions and action items.
+description: Use when the user asks what was decided, agreed or left open in their meetings, or wants a recap or digest of meetings over a period (yesterday, this week, since Monday) or on a topic or series (the product reviews, the pricing sync, customer calls). Reads the decisions, open questions and action items Empwr.ai keeps from each meeting.
 ---
 
 # Meeting digest
@@ -54,7 +54,7 @@ Leave out an empty group. Lead with what the user asked: if they asked only "wha
 
 End with any meetings you couldn't read and why, and how many you left out if more than 10 matched. Summarize in your own words; never paste raw tool output or JSON.
 
-Close with one short question offering one or two next steps in Empwr, each naming the real thing: for example, the user's own open tasks, or the exact wording of a discussion in a named meeting. Name a project only if the tool output names it.
+Close with one short question offering one or two next steps in Empwr.ai, each naming the real thing: for example, the user's own open tasks, or the exact wording of a discussion in a named meeting. Name a project only if the tool output names it.
 
 ## Changes
 
