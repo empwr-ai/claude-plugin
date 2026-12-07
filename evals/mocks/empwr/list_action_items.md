@@ -9,6 +9,12 @@ type: fixed
       "text": "Follow up with finance on Q3 budget numbers",
       "insight": "",
       "status": "complete",
+      "tasks": [
+        {
+          "id": 9061,
+          "displayId": "EMP-2061"
+        }
+      ],
       "meetingId": 5110,
       "meetingTitle": "1:1 Sam / Priya",
       "meetingUrl": "https://app.empwr.ai/o/900001/meeting/5110?focus=action-items",
@@ -24,6 +30,12 @@ type: fixed
       "text": "Send Contoso the API rate-limit summary",
       "insight": "",
       "status": "incomplete",
+      "tasks": [
+        {
+          "id": 9050,
+          "displayId": "EMP-2050"
+        }
+      ],
       "meetingId": 5108,
       "meetingTitle": "Customer Call: Contoso",
       "meetingUrl": "https://app.empwr.ai/o/900001/meeting/5108?focus=action-items",
@@ -39,6 +51,7 @@ type: fixed
       "text": "Book a usability session for the new onboarding flow",
       "insight": "",
       "status": "unknown",
+      "tasks": [],
       "meetingId": 5104,
       "meetingTitle": "Product Review: Onboarding",
       "meetingUrl": "https://app.empwr.ai/o/900001/meeting/5104?focus=action-items",
@@ -54,6 +67,7 @@ type: fixed
       "text": "Share the revised checkout flow with the payment vendor",
       "insight": "",
       "status": "incomplete",
+      "tasks": [],
       "meetingId": 5102,
       "meetingTitle": "Product Review: Checkout",
       "meetingUrl": "https://app.empwr.ai/o/900001/meeting/5102?focus=action-items",
