@@ -49,14 +49,20 @@ jobs:
 
           # The directory's policy check refuses commands and install steps anywhere in the
           # plugin, and web addresses outside the README, the license and the link fields.
-          if grep -rnE '(^|[[:space:]`(])/mcp\b|claude --|\b(npm|npx|pip|brew|curl|wget|install(ed|ing|s)?)\b|\$[A-Z_]{2,}|\.mcp\.json|settings\.json' plugin/README.md plugin/skills; then
+          manifest_text=$(jq -r 'paths(strings) as $p
+            | select($p[-1] | tostring | test("^(homepage|repository|url|privacyPolicyUrl|supportUrl|documentationUrl|icon)$") | not)
+            | getpath($p)' plugin/.claude-plugin/plugin.json)
+          words='(^|[[:space:]`(])/[a-z][a-z-]*(:[a-z<>-]+)?\b|\b(npm|npx|pip|pipx|uvx|brew|curl|wget|install(ed|ing|s)?|download(ed|ing|s)?)\b|\.mcp\.json|settings\.json'
+          exact='\$[A-Z_]{2,}|\bclaude (-|plugin |mcp )'
+          address='https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]'
+          if grep -rniE "$words" plugin/README.md plugin/skills || grep -rnE "$exact" plugin/README.md plugin/skills; then
             fail "command or install step in the plugin's text"
           fi
-          if grep -rnE 'https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]' plugin/skills; then
+          if grep -rnE "$address" plugin/skills; then
             fail "web address in a skill"
           fi
-          if jq -r '.description' plugin/.claude-plugin/plugin.json | grep -nE 'https?://|/mcp\b|\binstall'; then
-            fail "web address or command in the manifest description"
+          if grep -niE "$words" <<< "$manifest_text" || grep -nE "$exact|$address" <<< "$manifest_text"; then
+            fail "web address or command in the manifest's text fields"
           fi
 
           # Internal hosts and services.
