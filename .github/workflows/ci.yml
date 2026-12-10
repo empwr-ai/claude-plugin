@@ -47,6 +47,18 @@ jobs:
           fi
           cmp -s LICENSE plugin/LICENSE || fail "plugin/LICENSE differs from LICENSE"
 
+          # The directory's policy check refuses commands and install steps anywhere in the
+          # plugin, and web addresses outside the README, the license and the link fields.
+          if grep -rnE '(^|[[:space:]`(])/mcp\b|claude --|\b(npm|npx|pip|brew|curl|wget|install(ed|ing|s)?)\b|\$[A-Z_]{2,}|\.mcp\.json|settings\.json' plugin/README.md plugin/skills; then
+            fail "command or install step in the plugin's text"
+          fi
+          if grep -rnE 'https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]' plugin/skills; then
+            fail "web address in a skill"
+          fi
+          if jq -r '.description' plugin/.claude-plugin/plugin.json | grep -nE 'https?://|/mcp\b|\binstall'; then
+            fail "web address or command in the manifest description"
+          fi
+
           # Internal hosts and services.
           if grep -nEi 'onrender\.com|render\.com/|localhost|127\.0\.0\.1|\.internal\b|bastion|eai-db|staging\.empwr|dev\.empwr|\.vercel\.app' $files; then
             fail "internal hostname"

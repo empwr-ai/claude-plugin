@@ -1,10 +1,12 @@
 # Empwr.ai plugin for Claude
 
-The plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does, how to add it and how it handles your data.
+The plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does and how it handles your data, and links to the setup guide.
 
 ## Development
 
 `plugin/` holds only what ships: the manifest and icon, the connector address, the skills, the README and the license. The evals and CI stay outside it, because Claude's directory accepts only Markdown, JSON, YAML, text and images in a submitted plugin.
+
+The directory's policy check also refuses commands, install steps, settings-file names and web addresses in the plugin's text. Web addresses may appear only in `plugin/README.md`, the license and the link fields of the manifest and `.mcp.json`, so setup steps live in the help article that `documentationUrl` points to.
 
 Try the plugin in Claude Code:
 

@@ -4,7 +4,7 @@ Empwr.ai keeps your team's plan current. Claude turns it into your next move. To
 
 [Empwr.ai](https://empwr.ai) is AI project management. It builds and manages your project plan — status, risks, decisions and tasks — from your team's meetings, tickets and documents, without anyone updating it. This plugin brings that plan into Claude, so you can ask about your projects, tasks and meetings in a conversation, in chat, Cowork or Claude Code.
 
-The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/mcp`), whose tools read and change your Empwr.ai projects, tasks and meetings, and adds three skills that tell Claude how to answer common questions well. Claude loads a skill when your question fits it, or you can run one directly as `/empwr:<skill>`.
+The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/mcp`), whose tools read and change your Empwr.ai projects, tasks and meetings, and adds three skills that tell Claude how to answer common questions well. Claude loads a skill when your question fits it.
 
 ## Skills
 
@@ -16,11 +16,7 @@ The plugin connects Claude to the Empwr.ai connector (`https://app.empwr.ai/api/
 
 ## Getting started
 
-1. You need an Empwr.ai account. Sign up at [empwr.ai](https://empwr.ai).
-2. Add the plugin, then connect Empwr.ai from the plugin's **Connectors** tab and sign in. If you already connected the Empwr.ai connector, the plugin uses that connection.
-3. Ask one of the questions above.
-
-In Claude Code, run `claude --plugin-dir <path to this folder>` or install the plugin, then authenticate the `empwr` server with `/mcp`. Claude Code signs in to Empwr.ai separately, even if your claude.ai account already has the connector.
+You need an Empwr.ai account; sign up at [empwr.ai](https://empwr.ai). [How to set up and use the Empwr.ai plugin for Claude](https://help.empwr.ai/en/articles/18773992-how-to-set-up-and-use-the-empwr-ai-plugin-for-claude) covers setup in chat, Cowork and Claude Code.
 
 ## What it reads and changes
 
