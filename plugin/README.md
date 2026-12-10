@@ -27,7 +27,7 @@ The plugin adds the Empwr.ai connector at `app.empwr.ai`. The connector both rea
 - link Linear, Jira or GitHub tickets and meeting action items to tasks, or unlink them
 - resolve and reopen project risks
 
-Claude can use any of these tools when you ask. Your Claude settings decide whether it asks you before each one. The tools act as you, with your Empwr.ai account's access, and people who can see the project or task see the changes.
+Claude can use any of these tools when you ask. Your permissions in Claude decide whether it asks you before each one. The tools act as you, with your Empwr.ai account's access, and people who can see the project or task see the changes.
 
 - **Linked tickets.** Changing the state of a task that's linked to a Linear, Jira or GitHub ticket also changes the ticket, through Empwr.ai's integration with that tracker. Linking or unlinking a ticket doesn't change the ticket.
 - **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr.ai task with no linked ticket, and only after you confirm the exact change in the conversation. For a task linked to a ticket, it sends you to the tracker's own connector, if you've added it to Claude, or to the ticket's link. If your connection can't make changes, it tells you and links the task so you can change it in Empwr.ai.
