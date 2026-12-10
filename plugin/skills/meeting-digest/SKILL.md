@@ -45,7 +45,7 @@ If a call returns a not-found or access error, follow the error's guidance once 
 
 Group by meeting, most recent first:
 
-- **[Meeting title](link)**, date
+- **Meeting title**, linked to the meeting, then its date
   - **Decisions**: each decision in a short line.
   - **Open questions**: each one in a short line.
   - **Action items**: the item and its assignee.

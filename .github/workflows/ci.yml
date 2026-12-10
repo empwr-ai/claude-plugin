@@ -47,20 +47,21 @@ jobs:
           fi
           cmp -s LICENSE plugin/LICENSE || fail "plugin/LICENSE differs from LICENSE"
 
-          # The directory's policy check refuses commands and install steps anywhere in the
-          # plugin, and web addresses (bare domains too) outside the README, the license and the
-          # link fields. Text that names a link field such as url voids that field's exemption.
+          # The directory's policy check refuses commands, install steps, web addresses and links
+          # in the plugin's text, and has refused manifest link fields despite exempting them.
+          # Bare domains and .md file names count as web addresses, and a dollar sign before a
+          # digit as a variable. Only .mcp.json keeps an address: the connector's.
           manifest_text=$(jq -r 'paths(strings) as $p
-            | select($p[-1] | tostring | test("^(homepage|repository|url|privacyPolicyUrl|supportUrl|documentationUrl|icon)$") | not)
+            | select($p[-1] | tostring | test("^icon$") | not)
             | getpath($p)' plugin/.claude-plugin/plugin.json)
           words='(^|[[:space:]`(])/[a-z][a-z-]*(:[a-z<>-]+)?\b|\b(npm|npx|pip|pipx|uvx|brew|curl|wget|install(ed|ing|s)?|download(ed|ing|s)?)\b|\.mcp\.json|\bsettings\b|\b(url|homepage)\b'
-          exact='\$[A-Z_]{2,}|\bclaude (-|plugin |mcp )'
-          address='https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]|\b[A-Za-z0-9-]+\.(ai|com|io|net|org|dev|app|co)\b'
+          exact='\$[A-Z_]{2,}|\$[0-9]|\bclaude (-|plugin |mcp )'
+          address='https?://|[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]|\b[A-Za-z0-9-]+\.(ai|com|io|net|org|dev|app|co|md)\b|\]\('
           if grep -rniE "$words" plugin/README.md plugin/skills || grep -rnE "$exact" plugin/README.md plugin/skills; then
             fail "command, install step or field name in the plugin's text"
           fi
-          if grep -rnE "$address" plugin/skills; then
-            fail "web address in a skill"
+          if grep -rnE "$address" plugin/README.md plugin/skills; then
+            fail "web address or link in the plugin's text"
           fi
           if grep -niE "$words" <<< "$manifest_text" || grep -nE "$exact|$address" <<< "$manifest_text"; then
             fail "web address or command in the manifest's text fields"

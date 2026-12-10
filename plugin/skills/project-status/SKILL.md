@@ -38,7 +38,7 @@ If a call returns a not-found or access error, follow the error's guidance once 
 
 Lead with the answer, then the detail. Use this shape, and leave out a section with nothing in it (say "No open risks" in one line instead of a heading):
 
-- **[Project name](project link)**: a one-line health summary taken from the latest status report, with the report's date. If there is no status report, say so.
+- **Project name**, linked to the project: a one-line health summary taken from the latest status report, with the report's date. If there is no status report, say so.
 - **Risks**: each active risk's short description and severity; for a high-severity risk, one clause of its detail. Then say where the risk came from: the `displayName` of each of its `sourceReferences` (the meeting, ticket, document or message it was drawn from), each linked to that source. Name a source that has no link in plain text. Show at most two sources per risk. If `sourceReferences` is null or empty, leave the source out; never guess one.
 - **Blocked or urgent tickets**: key, title, status and assignee, each key linked to the ticket. Note the tracker (Jira, Linear or GitHub). A ticket's `assignee` is an email, or a login for GitHub. Show the person's name by matching the email to the project's `members` from `get_project`. If no member matches, show the email or login in full; never shorten it.
 - **Tasks overdue or due this week**: `displayId`, title, assignees and due date, each linked to the task. Overdue first.

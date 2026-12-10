@@ -1,12 +1,12 @@
 # Empwr.ai plugin for Claude
 
-The plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does and how it handles your data, and links to the setup guide.
+The plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does and how it handles your data. [How to set up and use the Empwr.ai plugin for Claude](https://help.empwr.ai/en/articles/18773992-how-to-set-up-and-use-the-empwr-ai-plugin-for-claude) covers setup.
 
 ## Development
 
 `plugin/` holds only what ships: the manifest and icon, the connector address, the skills, the README and the license. The evals and CI stay outside it, because Claude's directory accepts only Markdown, JSON, YAML, text and images in a submitted plugin.
 
-The directory's policy check also refuses commands, install steps, settings-file names and web addresses in the plugin's text. Web addresses may appear only in `plugin/README.md`, the license and the link fields of the manifest and `.mcp.json`, so setup steps live in the help article that `documentationUrl` points to.
+The directory's policy check also refuses commands, install steps, settings-file names, web addresses and links in the plugin's text. It counts bare domains, the dotted brand name and Markdown file names (`.md` is a country domain) as web addresses. It reads only `plugin/`, so this README can keep commands and links. Its policy exempts the manifest's link fields, but it has refused other plugins for `homepage`, `repository`, `author.url` and `privacyPolicyUrl`, so the manifest has none: the listing's privacy policy, support and documentation links are set in the directory's listing settings. The only web address in `plugin/` is the connector's, in `.mcp.json`. Setup steps live in the help article.
 
 Try the plugin in Claude Code:
 

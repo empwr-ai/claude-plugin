@@ -1,19 +1,13 @@
 {
   "name": "empwr",
   "displayName": "Empwr AI",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Live project status, your open tasks and meeting decisions from Empwr AI, in a conversation with Claude, and changes to your projects and tasks when you ask. Empwr AI builds and manages your project plan from what actually happened.",
   "icon": "./.claude-plugin/icon.png",
   "author": {
-    "name": "Empwr AI",
-    "url": "https://empwr.ai"
+    "name": "Empwr AI"
   },
-  "homepage": "https://empwr.ai",
-  "repository": "https://github.com/empwr-ai/claude-plugin",
   "license": "MIT",
-  "privacyPolicyUrl": "https://www.empwr.ai/privacy-policy",
-  "supportUrl": "https://help.empwr.ai",
-  "documentationUrl": "https://help.empwr.ai/en/articles/18773992-how-to-set-up-and-use-the-empwr-ai-plugin-for-claude",
   "keywords": [
     "AI project management",
     "project management",
