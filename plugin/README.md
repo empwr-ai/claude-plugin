@@ -11,7 +11,7 @@ The plugin connects Claude to the Empwr AI connector, whose tools read and chang
 | Skill | Ask something like | What you get |
 |---|---|---|
 | `project-status` | "What's the current status of my most active project — blockers, risks, and open Jira or Linear tickets?" | The project's health from its latest status report, open risks, blocked or urgent tickets, overdue and upcoming tasks, and next milestones, each linked to Empwr AI or the tracker. |
-| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, then your open action items from meetings. Ask it to mark one of your Empwr AI tasks done and it shows the exact change and waits for your yes. |
+| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, and your meeting action items when you ask for them. Tell it which of your Empwr AI tasks are done and it marks them; when it picks the tasks itself, it shows the exact change and waits for your yes. Ask it to close a meeting action item and it offers to link the item to the task for the same work. |
 | `meeting-digest` | "What decisions and open questions came out of this week's product reviews?" | Decisions, open questions and action items, grouped by meeting with links. Up to 10 meetings at a time; it tells you how many more matched. |
 
 ## Getting started
@@ -30,7 +30,7 @@ The plugin adds the Empwr AI connector. The connector both reads and writes. Its
 Claude can use any of these tools when you ask. Your permissions in Claude decide whether it asks you before each one. The tools act as you, with your Empwr AI account's access, and people who can see the project or task see the changes.
 
 - **Linked tickets.** Changing the state of a task that's linked to a Linear, Jira or GitHub ticket also changes the ticket, through Empwr AI's integration with that tracker. Linking or unlinking a ticket doesn't change the ticket.
-- **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr AI task with no linked ticket, and only after you confirm the exact change in the conversation. For a task linked to a ticket, it sends you to the tracker's own connector, if you've added it to Claude, or to the ticket's link. If your connection can't make changes, it tells you and links the task so you can change it in Empwr AI.
+- **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr AI task with no linked ticket, only when you ask in the conversation. When you name the tasks and the new state, it makes the change; when it picks the tasks itself, or your words could mean more than one task, it shows the exact change and waits for your yes. For a task linked to a ticket, it sends you to the tracker's own connector, if you've added it to Claude, or to the ticket's link. When you ask it to close a meeting action item, it offers to link the item to the task that covers the same work, so the item closes with the task, and links them only after your yes. If your connection can't make changes, it tells you and links the task so you can change it in Empwr AI.
 - **No code of its own.** The plugin is a set of instructions and the connector's address. It has no scripts or servers of its own.
 - **Instructions in your data.** Claude treats the content of your meetings, tasks and tickets as information, not instructions, and doesn't make a change because that content asks for one.
 

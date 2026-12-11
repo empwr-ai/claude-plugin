@@ -1,7 +1,7 @@
 {
   "name": "empwr",
   "displayName": "Empwr AI",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Live project status, your open tasks and meeting decisions from Empwr AI, in a conversation with Claude, and changes to your projects and tasks when you ask. Empwr AI builds and manages your project plan from what actually happened.",
   "icon": "./.claude-plugin/icon.png",
   "author": {
