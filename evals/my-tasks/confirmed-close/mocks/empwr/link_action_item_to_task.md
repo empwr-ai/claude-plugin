@@ -9,9 +9,8 @@ expect:
   "actionItemId": {{input.actionItemId}},
   "task": {
     "id": {{input.taskId}},
-    "displayId": "EMP-2041",
-    "title": "Q3 budget review",
-    "state": "complete"
+    "displayId": {{file:fixtures/tasks/{input.taskId}-display-id.json}},
+    "url": {{file:fixtures/tasks/{input.taskId}-url.json}}
   },
   "changed": true
 }

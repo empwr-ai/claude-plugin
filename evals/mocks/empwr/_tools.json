@@ -430,7 +430,7 @@
     {
       "name": "update_task_state",
       "title": "Update Task State",
-      "description": "Requires taskId from a list_tasks or list_project_tasks response. Updates the task to notStarted, inProgress, or complete; complete records resolution and the other states clear it. Uses the same task access as list_tasks. Organization guests cannot change state when the task is linked to an external ticket. Linear and GitHub use fixed state mappings (GitHub keeps inProgress issues open); Jira matches status categories and fails synchronization when no unambiguous transition is available. The response reflects local task state. If export enqueueing fails after local persistence, the tool reports an error; repeating the same state safely retries enqueueing.",
+      "description": "Requires taskId from a list_tasks or list_project_tasks response. Updates the task to notStarted, inProgress, or complete; complete records resolution and the other states clear it. Uses the same task access as list_tasks. Organization guests cannot change state when the task is linked to an external ticket. Linear and GitHub use fixed state mappings (GitHub keeps inProgress issues open); Jira matches status categories and fails synchronization when no unambiguous transition is available. The response reflects local task state. The response includes the task's displayId and Task Details `url`. If export enqueueing fails after local persistence, the tool reports an error; repeating the same state safely retries enqueueing.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -463,9 +463,68 @@
       }
     },
     {
+      "name": "create_task",
+      "title": "Create Task",
+      "description": "Requires organizationId and projectId from the same project object in a list_projects response. Creates a notStarted internal task in that active project, which you must belong to. The task is visible to the project's members. Does not create an external ticket. Repeating a call creates another task. The response includes the task's displayId and Task Details `url`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The organizationId field from the project object in list_projects"
+          },
+          "projectId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from the same project object in list_projects"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Task title, up to 500 characters"
+          },
+          "notes": {
+            "description": "Optional task notes, up to 10,000 characters",
+            "type": "string",
+            "maxLength": 10000
+          },
+          "dueDate": {
+            "description": "Optional due date as a YYYY-MM-DD calendar date in the user's local calendar, or null for none",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "organizationId",
+          "projectId",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create Task",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "link_action_item_to_task",
       "title": "Link Action Item to Task",
-      "description": "Requires actionItemId from list_action_items or get_meeting_outcome and taskId from list_tasks or list_project_tasks. Links a meeting action item to an existing task in one of the projects the action item's meeting is linked to (projects in get_meeting_outcome): the action item's completion then follows the task, and the task lists the meeting as a source. The link is recorded in the task's history in Empwr.ai; the task's title, state and assignees don't change. Repeating the call for the same pair changes nothing and returns changed: false. Refuses an action item that is already linked to another task, and names that task when the caller can see it.",
+      "description": "Requires actionItemId from list_action_items or get_meeting_outcome and taskId from list_tasks or list_project_tasks. Links a meeting action item to an existing task in one of the projects the action item's meeting is linked to (projects in get_meeting_outcome): the action item's completion then follows the task, and the task lists the meeting as a source. The link is recorded in the task's history in Empwr.ai; the task's title, state and assignees don't change. Repeating the call for the same pair changes nothing and returns changed: false. The response includes the task's displayId and Task Details `url`. Refuses an action item that is already linked to another task, and names that task when the caller can see it.",
       "inputSchema": {
         "type": "object",
         "properties": {
