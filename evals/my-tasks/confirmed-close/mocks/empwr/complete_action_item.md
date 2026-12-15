@@ -14,7 +14,8 @@ expect:
       "displayId": "EMP-2050",
       "state": "complete",
       "assignedToMe": false,
-      "url": "https://app.empwr.ai/o/900001/tasks/EMP-2050/send-contoso-rate-limit-summary"
+      "url": "https://app.empwr.ai/o/900001/tasks/EMP-2050/send-contoso-rate-limit-summary",
+      "tickets": []
     }
   ]
 }

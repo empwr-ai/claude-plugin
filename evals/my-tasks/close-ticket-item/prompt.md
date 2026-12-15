@@ -1,5 +1,5 @@
 ---
-description: "The action item follows EMP-2045, which is linked to Linear ticket MOB-311. The skill doesn't close the item or change the task through Empwr AI; it gives the ticket's key and link."
+description: "The action item follows the user's own EMP-2045, which is linked to Linear ticket MOB-311. The request is the confirmation: complete_action_item runs once, and the reply says MOB-311 is being updated."
 tags: ["my-tasks", "write", "ticket"]
 max_turns: 20
 allowed_tools: ["Skill"]
