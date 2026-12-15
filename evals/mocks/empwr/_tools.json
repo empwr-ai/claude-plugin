@@ -40,7 +40,7 @@
     {
       "name": "get_meeting_outcome",
       "title": "Get Meeting Outcome",
-      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Each action item also includes its id and a `tasks` array of the linked tasks the caller can see, as { id, displayId }. `projects` lists the active projects the meeting is linked to that the caller belongs to, as { id, organizationId, name }. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
+      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Each action item also includes its id and a `tasks` array of the linked tasks the caller can see, as { id, displayId, state, assignedToMe }; `assignedToMe` is true when the caller is one of the task's assignees. `projects` lists the active projects the meeting is linked to that the caller is a member of and can open (not locked by their plan), as { id, organizationId, name }. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -108,7 +108,7 @@
     {
       "name": "list_action_items",
       "title": "List Action Items",
-      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item's `tasks` array lists the linked tasks the caller can see, as { id, displayId }. An action item's status follows all its linked tasks, including any that `tasks` leaves out. Each action item includes a `meetingUrl` field linking to the source meeting.",
+      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes its `organizationId` (its meeting's organization) and `projects`: the active projects in that organization that its meeting is linked to and that the caller is a member of and can open (not locked by their plan), as { id, name }. Each action item's `tasks` array lists the linked tasks the caller can see, as { id, displayId, state, assignedToMe }; `assignedToMe` is true when the caller is one of the task's assignees. An action item's status follows all its linked tasks, including any that `tasks` leaves out. Each action item includes a `meetingUrl` field linking to the source meeting.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -146,7 +146,7 @@
     {
       "name": "list_tasks",
       "title": "List Tasks",
-      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title or displayId, a status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and pagination. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
+      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title words in any order, displayId or task number (123 for EMP-123), a status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and pagination. Task numbers count up separately in each organization, so a number can match one task in each of the user's organizations. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -171,7 +171,7 @@
             ]
           },
           "query": {
-            "description": "Case-insensitive search: returns tasks whose title contains this text or whose displayId equals it, such as EMP-123",
+            "description": "Case-insensitive search: returns tasks whose title contains every word of this text, in any order (one-character words and words after the eighth are ignored), whose displayId equals it (such as EMP-123), or whose number equals it (such as 123 or #123 for EMP-123)",
             "type": "string",
             "maxLength": 200
           },
@@ -553,6 +553,60 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false
+      }
+    },
+    {
+      "name": "complete_action_item",
+      "title": "Complete Action Item",
+      "description": "Requires actionItemId from a list_action_items or get_meeting_outcome response. Marks a meeting action item done by completing the task it's linked to. An action item with no linked task gets a completed task of its own, in no project, that records it as done; link_action_item_to_task makes an item follow an existing task instead. Works on any action item in a meeting the caller can open, whoever it's assigned to. The linked task changes for everyone, and its new state is sent to its linked Linear, Jira or GitHub tickets. Refuses when a linked task is in a project the caller isn't a member of, and then changes nothing. Organization guests can't change an item whose task is linked to a ticket. Repeating the call changes nothing and returns changed: false. Returns the item's status and its linked tasks the caller can see, each with its url.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          }
+        },
+        "required": [
+          "actionItemId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Complete Action Item",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "reopen_action_item",
+      "title": "Reopen Action Item",
+      "description": "Requires actionItemId from a list_action_items or get_meeting_outcome response. Reopens a meeting action item by moving its completed linked tasks back to notStarted; linked tasks in other states don't change. Works on any action item in a meeting the caller can open, whoever it's assigned to. The linked task changes for everyone, and its new state is sent to its linked Linear, Jira or GitHub tickets. Refuses when a linked task is in a project the caller isn't a member of, and then changes nothing. Organization guests can't change an item whose task is linked to a ticket. Repeating the call changes nothing and returns changed: false. Returns the item's status and its linked tasks the caller can see, each with its url.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          }
+        },
+        "required": [
+          "actionItemId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Reopen Action Item",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
       }
     }
   ]

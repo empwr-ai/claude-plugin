@@ -18,8 +18,8 @@ type: fixed
       "resolvedAt": null,
       "assignees": [
         {
-          "name": "Sam Rivera",
-          "email": "sam.rivera@example.com"
+          "name": "Dana Lee",
+          "email": "dana.lee@example.com"
         }
       ],
       "projects": [
