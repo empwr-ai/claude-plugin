@@ -1,0 +1,49 @@
+name: Release
+
+# A release is a tag vX.Y.Z on main, where X.Y.Z is the version in
+# plugin/.claude-plugin/plugin.json. This builds the OpenAI package (ChatGPT and Codex)
+# from that commit and attaches it to the tag's GitHub release. Claude's directory doesn't
+# use tags: it publishes plugin/ from main.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  openai:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: |
+          commit=$(git rev-parse "$GITHUB_REF_NAME^{commit}")
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$GITHUB_REF_NAME points at $commit, which isn't on main."
+            exit 1
+          fi
+      # The build also refuses a tag that doesn't name the plugin version at its commit.
+      - name: Build the OpenAI package
+        run: scripts/build-openai.sh "$GITHUB_REF_NAME"
+      # A release that already exists means the tag was moved or pushed again. Hosts pin a
+      # tag's commit, so never replace its ZIP silently: delete the release by hand first.
+      - name: Attach it to the tag's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "::error::A release for $GITHUB_REF_NAME already exists. Delete it first if the tag really should be rebuilt."
+            exit 1
+          fi
+          version=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" \
+            "build/openai/empwr-$version.zip" "build/openai/empwr-$version.zip.sha256" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --notes "empwr-$version.zip is the OpenAI plugin package for ChatGPT and Codex, built from openai/ and plugin/skills/ at this tag. Upload it at platform.openai.com/plugins. Claude's directory publishes plugin/ from main."
