@@ -203,30 +203,39 @@ def check_manifest(package):
     version = manifest.get("version")
     if not isinstance(version, str) or not SEMVER.match(version) or len(version) > 64:
         fail(f"plugin.json version must be a semantic version: {version!r}")
-    check_text("plugin.json description", manifest.get("description"), 4000, multiline=True)
+    # The package reference allows 4,000 characters, but the uploader stops at 1,024
+    # (plugin_description_too_long).
+    check_text("plugin.json description", manifest.get("description"), 1024, multiline=True)
     # Leaving out the repository keeps the listing from showing a repository named
     # after another AI host.
     if "repository" in manifest:
         fail("plugin.json must not have a repository")
     if "homepage" in manifest:
         check_url("plugin.json homepage", manifest["homepage"])
+    # The Agent Plugins schema makes author optional, but the uploader requires
+    # author.name (plugin_developer_missing).
     author = manifest.get("author")
-    if author is not None:
-        if not isinstance(author, dict) or set(author) - {"name", "email", "url"}:
-            fail("plugin.json author may hold only name, email and url")
-        else:
-            check_text("author.name", author.get("name"), 120)
-            if "email" in author:
-                check_text("author.email", author["email"], 320)
-            if "url" in author:
-                check_url("author.url", author["url"])
+    if not isinstance(author, dict):
+        fail("plugin.json needs an author object with a name")
+    elif set(author) - {"name", "email", "url"}:
+        fail("plugin.json author may hold only name, email and url")
+    else:
+        check_text("author.name", author.get("name"), 120)
+        if "email" in author:
+            check_text("author.email", author["email"], 320)
+        if "url" in author:
+            check_url("author.url", author["url"])
     keywords = manifest.get("keywords", [])
     if not isinstance(keywords, list) or not all(isinstance(k, str) and k for k in keywords):
         fail("plugin.json keywords must be a list of strings")
     elif len(keywords) > 25:
         fail(f"plugin.json has {len(keywords)} keywords; the limit is 25")
 
-    openai = manifest.get("extensions", {}).get("com.openai")
+    extensions = manifest.get("extensions", {})
+    if not isinstance(extensions, dict):
+        fail("plugin.json extensions must be an object")
+        return manifest
+    openai = extensions.get("com.openai")
     if not isinstance(openai, dict):
         fail('plugin.json needs extensions["com.openai"] for the listing')
         return manifest
@@ -315,7 +324,9 @@ def check_mcp(package):
         fail(f"mcp.json server {name} must use type streamable-http")
     if server.get("url") != MCP_URL:
         fail(f"mcp.json server {name} must use {MCP_URL}; OpenAI can't move a published plugin's server")
-    auth = server.get("extensions", {}).get("com.openai", {}).get("auth")
+    extensions = server.get("extensions", {})
+    openai = extensions.get("com.openai", {}) if isinstance(extensions, dict) else None
+    auth = openai.get("auth") if isinstance(openai, dict) else None
     if not isinstance(auth, dict):
         fail(f'mcp.json server {name} needs extensions["com.openai"].auth (mcp_auth_incomplete)')
         return config
@@ -406,7 +417,9 @@ def check_package(package):
 
 
 def write_zip(package, destination, mtime):
-    # Fixed timestamps, order and permissions, so a tag always builds the same bytes.
+    # Fixed timestamps, order and permissions, so a tag builds the same bytes with the same
+    # Python and zlib. Compressed bytes can differ between versions, so compare a local
+    # build with the release asset by its files, not its checksum.
     stamp = time.gmtime(max(mtime, 315532800))[:6]
     files = sorted(p for p in package.rglob("*") if p.is_file())
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as archive:
