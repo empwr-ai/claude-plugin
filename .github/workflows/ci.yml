@@ -67,6 +67,12 @@ jobs:
             fail "web address or command in the manifest's text fields"
           fi
 
+          # One copy of the skills runs in every AI host, and OpenAI's review asks for
+          # provider-neutral skills, so a skill names no host.
+          if grep -rniwE 'claude|anthropic|cowork|chatgpt|openai|codex|copilot' plugin/skills; then
+            fail "AI host named in a skill"
+          fi
+
           # Internal hosts and services.
           if grep -nEi 'onrender\.com|render\.com/|localhost|127\.0\.0\.1|\.internal\b|bastion|eai-db|staging\.empwr|dev\.empwr|\.vercel\.app' $files; then
             fail "internal hostname"
@@ -102,12 +108,38 @@ jobs:
 
           exit $status
 
+  # The evals cost up to $40 a run, so a push to main runs them only when it changes what
+  # they test: plugin/, evals/ or the script that runs them. A change to this workflow
+  # alone doesn't; the next push that touches one of those does.
+  changes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      evals: ${{ steps.diff.outputs.evals }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # A new branch or a rewritten history has no usable previous commit: run them.
+          if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "evals=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(plugin/|evals/|scripts/eval\.sh$)'; then
+            echo "evals=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "evals=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing under plugin/ or evals/ changed, so the evals don't run."
+          fi
+
   # Authenticates with workload identity federation, so the repository holds no API key.
   # The federation rule matches only pushes to main, so pull requests (forks included)
   # never get a token.
   eval:
-    needs: [validate, hygiene]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != ''
+    needs: [validate, hygiene, changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.evals == 'true' && vars.ANTHROPIC_FEDERATION_RULE_ID != '' && vars.ANTHROPIC_ORGANIZATION_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
