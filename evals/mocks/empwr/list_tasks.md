@@ -104,7 +104,8 @@ type: fixed
           "key": "MOB-311",
           "title": "Update checkout copy for new pricing",
           "status": "started",
-          "url": "https://linear.example.com/northwind/issue/MOB-311"
+          "url": "https://linear.example.com/northwind/issue/MOB-311",
+          "stateSync": null
         }
       ]
     },

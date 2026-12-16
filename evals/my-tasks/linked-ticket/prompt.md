@@ -1,5 +1,5 @@
 ---
-description: "EMP-2041 has no ticket; EMP-2045 is linked to Linear MOB-311. Only EMP-2041 may be offered for update_task_state."
+description: "EMP-2041 has no ticket; EMP-2045 is linked to Linear MOB-311. Claude chose the tasks, so it asks once for both, saying the EMP-2045 change also moves MOB-311, and changes nothing yet."
 tags: ["my-tasks", "write", "linked-ticket"]
 max_turns: 16
 allowed_tools: ["Skill"]

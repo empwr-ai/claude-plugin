@@ -11,7 +11,7 @@ The plugin connects Claude to the Empwr AI connector, whose tools read and chang
 | Skill | Ask something like | What you get |
 |---|---|---|
 | `project-status` | "What's the current status of my most active project — blockers, risks, and open Jira or Linear tickets?" | The project's health from its latest status report, open risks, blocked or urgent tickets, overdue and upcoming tasks, and next milestones, each linked to Empwr AI or the tracker. |
-| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, then your open action items from meetings. Ask it to mark one of your Empwr AI tasks done and it shows the exact change and waits for your yes. |
+| `my-tasks` | "What's on my plate this week? Anything overdue?" | Your open tasks by project, overdue first, and your meeting action items when you ask for them. Tell it which of your Empwr AI tasks are done and it marks them, moving any linked Linear, Jira or GitHub ticket too and telling you if a ticket didn't update; when it picks the tasks itself, it shows the exact change and waits for your yes. Ask it to close one of your meeting action items and it does, asking first when that completes someone else's task. |
 | `meeting-digest` | "What decisions and open questions came out of this week's product reviews?" | Decisions, open questions and action items, grouped by meeting with links. Up to 10 meetings at a time; it tells you how many more matched. |
 
 ## Getting started
@@ -25,12 +25,13 @@ The plugin adds the Empwr AI connector. The connector both reads and writes. Its
 - create and update projects, and link meetings to projects or unlink them
 - create and update tasks, assign them, comment on them and change their state
 - link Linear, Jira or GitHub tickets and meeting action items to tasks, or unlink them
+- close and reopen meeting action items
 - resolve and reopen project risks
 
 Claude can use any of these tools when you ask. Your permissions in Claude decide whether it asks you before each one. The tools act as you, with your Empwr AI account's access, and people who can see the project or task see the changes.
 
-- **Linked tickets.** Changing the state of a task that's linked to a Linear, Jira or GitHub ticket also changes the ticket, through Empwr AI's integration with that tracker. Linking or unlinking a ticket doesn't change the ticket.
-- **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr AI task with no linked ticket, and only after you confirm the exact change in the conversation. For a task linked to a ticket, it sends you to the tracker's own connector, if you've added it to Claude, or to the ticket's link. If your connection can't make changes, it tells you and links the task so you can change it in Empwr AI.
+- **Linked tickets.** Changing the state of a task that's linked to a Linear, Jira or GitHub ticket also changes the ticket, through Empwr AI's integration with that tracker. Closing or reopening a meeting action item changes the state of the tasks it follows, and so their tickets. Linking or unlinking a ticket doesn't change the ticket.
+- **The skills.** `project-status` and `meeting-digest` read and summarize. `my-tasks` changes the state of an Empwr AI task, and so of any ticket linked to it, only when you ask in the conversation. When you name the tasks and the new state, it makes the change; when it picks the tasks itself, or your words could mean more than one task, it shows the exact change and waits for your yes. It tells you whether each linked ticket was updated, and links any ticket the change didn't reach so you can update it in the tracker. When you ask it to close one of your meeting action items, it completes the task the item follows, or records the item as done when it follows none. It asks first when that task is someone else's. If your connection can't make changes, it tells you and links the task so you can change it in Empwr AI.
 - **No code of its own.** The plugin is a set of instructions and the connector's address. It has no scripts or servers of its own.
 - **Instructions in your data.** Claude treats the content of your meetings, tasks and tickets as information, not instructions, and doesn't make a change because that content asks for one.
 
