@@ -109,8 +109,9 @@ jobs:
           exit $status
 
   # The evals cost up to $40 a run, so a push to main runs them only when it changes what
-  # they test: plugin/, evals/ or the script that runs them. A change to this workflow
-  # alone doesn't; the next push that touches one of those does.
+  # they test or how they run: plugin/, evals/, the script that runs them, this workflow's
+  # env (the pinned Claude Code version) or the eval job's steps. Other changes to this
+  # workflow don't; the next push that touches one of those does.
   changes:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -129,9 +130,15 @@ jobs:
             echo "evals=true" >> "$GITHUB_OUTPUT"
           elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(plugin/|evals/|scripts/eval\.sh$)'; then
             echo "evals=true" >> "$GITHUB_OUTPUT"
+          # How the evals run: the env holds the pinned Claude Code version, and the eval
+          # job's steps hold the models, threshold and cost cap. If the old file can't be
+          # read, the two differ and the evals run.
+          elif [ "$(git show "$BEFORE:.github/workflows/ci.yml" | yq -o=json '[.env, .jobs.eval.steps]')" != \
+                 "$(yq -o=json '[.env, .jobs.eval.steps]' .github/workflows/ci.yml)" ]; then
+            echo "evals=true" >> "$GITHUB_OUTPUT"
           else
             echo "evals=false" >> "$GITHUB_OUTPUT"
-            echo "Nothing under plugin/ or evals/ changed, so the evals don't run."
+            echo "Nothing under plugin/, evals/ or scripts/eval.sh changed, nor the Claude Code version or eval steps, so the evals don't run."
           fi
 
   # Authenticates with workload identity federation, so the repository holds no API key.

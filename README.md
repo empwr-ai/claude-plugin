@@ -39,7 +39,7 @@ scripts/eval.sh --runs 1
 
 `claude plugin eval` reads cases only from inside the plugin folder, so the script runs against a copy of `plugin/` and `evals/` in `build/empwr/`. Results are copied back to `evals/results/`, which git ignores.
 
-CI validates the plugin, checks that `plugin/` holds only file types the directory accepts and that no skill names an AI host, and checks that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository. The evals run on pushes to `main` that change `plugin/`, `evals/` or `scripts/eval.sh`, with a short-lived token from workload identity federation, so the repository stores no API key.
+CI validates the plugin, checks that `plugin/` holds only file types the directory accepts and that no skill names an AI host, and checks that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository. The evals run on pushes to `main` that change `plugin/`, `evals/`, `scripts/eval.sh`, the pinned Claude Code version or the eval job's steps, with a short-lived token from workload identity federation, so the repository stores no API key.
 
 ## License
 
