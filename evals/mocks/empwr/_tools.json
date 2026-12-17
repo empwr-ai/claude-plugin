@@ -40,7 +40,7 @@
     {
       "name": "get_meeting_outcome",
       "title": "Get Meeting Outcome",
-      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
+      "description": "Requires both meetingId and organizationId from a list_meetings response. Returns the full structured analysis for a meeting including summary, action items, decisions, risks, issues, and open questions as JSON fields. Each item includes text and insight fields. Each action item also includes its id and a `tasks` array of the linked tasks the caller can see, as { id, displayId, state, assignedToMe }; `assignedToMe` is true when the caller is one of the task's assignees. `projects` lists the active projects the meeting is linked to that the caller is a member of and can open (not locked by their plan), as { id, organizationId, name }. Supports an optional summaryLevel parameter for controlling summary detail. The response includes a `url` field linking to the meeting outcome page. When no outcome is available, returns a status-aware error explaining why (e.g. bot not admitted, recording permission denied, still analyzing).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -108,7 +108,7 @@
     {
       "name": "list_action_items",
       "title": "List Action Items",
-      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes a `meetingUrl` field linking to the source meeting.",
+      "description": "List action items assigned to the authenticated user in meetings they have access to, ordered by most recent first. Unassigned action items and those assigned to other people are not returned. Action items are meeting-scoped suggestions extracted from meeting analysis. For durable project-scoped work items, use list_tasks. Returns item text, completion status, meeting context, and assignee information. Each action item includes its `organizationId` (its meeting's organization) and `projects`: the active projects in that organization that its meeting is linked to and that the caller is a member of and can open (not locked by their plan), as { id, name }. Each action item's `tasks` array lists the linked tasks the caller can see, as { id, displayId, state, assignedToMe }; `assignedToMe` is true when the caller is one of the task's assignees. An action item's status follows all its linked tasks, including any that `tasks` leaves out. Each action item includes a `meetingUrl` field linking to the source meeting.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -146,7 +146,7 @@
     {
       "name": "list_tasks",
       "title": "List Tasks",
-      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title or displayId, a status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and pagination. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
+      "description": "Tasks are durable work items. For ephemeral meeting action items, use list_action_items. List tasks in the live projects the authenticated user is a member of, ordered by most recent first; tasks outside those projects, or only in projects locked by the free plan, are not returned. Supports search by title words in any order, displayId or task number (123 for EMP-123), a status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user or to tasks with no assignee, and pagination. Task numbers count up separately in each organization, so a number can match one task in each of the user's organizations. Returns the internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), updatedAt, assignees, authorized direct projects, a canonical Task Details url, linked meeting context, and linked external tickets. Each linked meeting includes a `url` field linking to the meeting's action items. Each assignee has name, email, assignedAt (ISO 8601, when that assignment was made) and via: the app the assignment was made through, such as Claude Code or Empwr.ai chat, or null when it was made in the Empwr.ai web app or before apps were recorded. via says how the task was assigned, not whether anyone is working on it now. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced), url, and stateSync: the result of sending the task's current state to the ticket, or null when it hasn't been sent. stateSync has state, result (pending while the update runs in the background, updated, alreadyMatched when the ticket already had the matching status, including after someone moved it by hand, held while the project's ticket updates are paused, or failed), reason when failed (notConnected, ticketNotFound, noMatchingStatus, providerError or noResult), message (written for the user; absent when updated or alreadyMatched) and at.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -171,12 +171,16 @@
             ]
           },
           "query": {
-            "description": "Case-insensitive search: returns tasks whose title contains this text or whose displayId equals it, such as EMP-123",
+            "description": "Case-insensitive search: returns tasks whose title contains every word of this text, in any order (one-character words and words after the eighth are ignored), whose displayId equals it (such as EMP-123), or whose number equals it (such as 123 or #123 for EMP-123)",
             "type": "string",
             "maxLength": 200
           },
           "assignedToMe": {
             "description": "When true, returns only tasks assigned to the authenticated user",
+            "type": "boolean"
+          },
+          "unassigned": {
+            "description": "When true, returns only tasks with no assignee",
             "type": "boolean"
           }
         },
@@ -193,17 +197,17 @@
     {
       "name": "list_project_tasks",
       "title": "List Project Tasks",
-      "description": "Requires both projectId and organizationId from a list_projects response. Lists tasks explicitly associated with the project, ordered by most recently created. Tasks linked only through project meetings are excluded. Supports pagination, search by title or displayId, status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user, and updatedSince filter. Each task includes internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), assignees, source meetings, authorized direct projects, and linked external tickets. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced) and url.",
+      "description": "Requires both projectId and organizationId from a list_projects response, or from an action item in a list_action_items response. Lists tasks explicitly associated with the project, ordered by most recently created. Tasks linked only through project meetings are excluded. Supports pagination, search by title words in any order, displayId or task number (123 for EMP-123), status filter (complete, incomplete or inProgress), a filter to tasks assigned to the authenticated user or to tasks with no assignee, and updatedSince filter. Each task includes internal id, stable displayId, title, state, dueDate (YYYY-MM-DD or null), updatedAt, assignees, source meetings, authorized direct projects, and linked external tickets. Each assignee has name, email, assignedAt (ISO 8601, when that assignment was made) and via: the app the assignment was made through, such as Claude Code or Empwr.ai chat, or null when it was made in the Empwr.ai web app or before apps were recorded. via says how the task was assigned, not whether anyone is working on it now. Each task's `tickets` array lists the external tickets linked to it, empty when none. Each ticket has source (linear, jira or github; monday for older links), artifactType (issue or pullRequest), key (DEV-123 for Linear, PROJ-123 for Jira, owner/repo#123 for GitHub; null when unknown), title, status (the provider's value: Linear state type, Jira status name, or GitHub open, closed, merged or draft; unknown when not yet synced), url, and stateSync: the result of sending the task's current state to the ticket, or null when it hasn't been sent. stateSync has state, result (pending while the update runs in the background, updated, alreadyMatched when the ticket already had the matching status, including after someone moved it by hand, held while the project's ticket updates are paused, or failed), reason when failed (notConnected, ticketNotFound, noMatchingStatus, providerError or noResult), message (written for the user; absent when updated or alreadyMatched) and at.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "organizationId": {
-            "type": "number",
-            "description": "The organizationId field from each project object in the list_projects response"
-          },
           "projectId": {
-            "type": "number",
-            "description": "The id field from each project object in the list_projects response"
+            "description": "The id field from each project object in the list_projects response, or from each entry of an action item's projects array in the list_action_items response",
+            "type": "number"
+          },
+          "organizationId": {
+            "description": "The organizationId field from each project object in the list_projects response, or from each action item object in the list_action_items response",
+            "type": "number"
           },
           "limit": {
             "default": 20,
@@ -226,12 +230,16 @@
             ]
           },
           "query": {
-            "description": "Case-insensitive search: returns tasks whose title contains this text or whose displayId equals it, such as EMP-123",
+            "description": "Case-insensitive search: returns tasks whose title contains every word of this text, in any order (one-character words and words after the eighth are ignored), whose displayId equals it (such as EMP-123), or whose number equals it (such as 123 or #123 for EMP-123)",
             "type": "string",
             "maxLength": 200
           },
           "assignedToMe": {
             "description": "When true, returns only tasks assigned to the authenticated user",
+            "type": "boolean"
+          },
+          "unassigned": {
+            "description": "When true, returns only tasks with no assignee",
             "type": "boolean"
           },
           "updatedSince": {
@@ -371,7 +379,7 @@
     {
       "name": "list_project_integration_issues",
       "title": "List Project Integration Issues",
-      "description": "Requires both projectId and organizationId from a list_projects response. Lists ticketing-integration artifacts linked to the project, up to 50 per page, plus aggregate summary breakdowns by status, priority, and externalProject (the Jira project, Linear team, or GitHub repo each row came from \u2014 useful when one Empwr.ai project is linked to multiple external projects). Each row includes an `externalProject` field identifying its source and an `artifactType` discriminator (`issue` | `pullRequest`). GitHub results include BOTH issues and pull requests: open PRs, plus PRs merged or closed in the last 30 days. A closed row from any source carries `closedAt`, when it closed. Most recently changed rows come first. Status values are source-native: Linear uses snake_case (in_progress, completed, backlog, canceled), Jira uses title case (In Progress, Done, To Do), GitHub issues use lowercase (open, closed), GitHub PRs use one of: open, closed, merged, draft. Priority is a Linear label (No priority, Urgent, High, Medium, Low), or null when the source syncs none (Jira, GitHub) or Linear sent an unrecognized value; summary.byPriority counts null as \"unset\". Optional filters: query (title or key), assignee, status, and updatedSince (ISO 8601). The summary counts every row matching updatedSince, query and assignee, before the status filter and pagination, so summary.byStatus lists the status values available to filter on. totalMatchingRecords counts rows matching every filter; when truncated is true, nextCursor fetches the next page.",
+      "description": "Requires both projectId and organizationId from a list_projects response. Lists ticketing-integration artifacts linked to the project, up to 50 per page, plus aggregate summary breakdowns by status, priority, and externalProject (the Jira project, Linear team, or GitHub repo each row came from \u2014 useful when one Empwr.ai project is linked to multiple external projects). Each row includes an `externalProject` field identifying its source and an `artifactType` discriminator (`issue` | `pullRequest`). GitHub results include BOTH issues and pull requests: open PRs, plus PRs merged or closed in the last 30 days. A closed row from any source carries `closedAt`, when it closed. Most recently changed rows come first. Status values are source-native: Linear uses snake_case (in_progress, completed, backlog, canceled), Jira uses title case (In Progress, Done, To Do), GitHub issues use lowercase (open, closed), GitHub PRs use one of: open, closed, merged, draft. Priority is one of No priority, Urgent, High, Medium, Low, the same set for every source. Jira's default names map onto it (Highest to Urgent, Lowest to Low, None to No priority); Jira rows also carry sourcePriority, the name as Jira shows it. Priority is null for GitHub, for a Jira project without priorities, and for a Jira or Linear value that maps to no label; summary.byPriority counts null as \"unset\". Each row also has linkedTasks: the id and displayId of each task linked to it that the authenticated user can open in list_tasks. Links to tasks the user can't open are left out. Optional filters: query (title or key), assignee, unassigned, status, and updatedSince (ISO 8601). The summary counts every row matching updatedSince, query, assignee and unassigned, before the status filter and pagination, so summary.byStatus lists the status values available to filter on. totalMatchingRecords counts rows matching every filter; when truncated is true, nextCursor fetches the next page.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -397,7 +405,7 @@
             "maxLength": 200
           },
           "assignee": {
-            "description": "Return only rows whose assignee field equals this value, case-insensitive. Linear and Jira rows carry the assignee's email; GitHub rows carry a login (the issue assignee, or the pull request author), so pass a GitHub login to filter GitHub rows.",
+            "description": "Return only rows whose assignee field equals this value, case-insensitive. Linear rows carry the assignee's email; Jira rows carry the email when Jira shares it, otherwise the assignee's Jira display name; GitHub rows carry a login (the issue assignee, or the pull request author), so pass a GitHub login to filter GitHub rows.",
             "type": "string",
             "maxLength": 320
           },
@@ -411,6 +419,10 @@
           "cursor": {
             "description": "Pagination cursor from a previous response's nextCursor field, for the same projectId",
             "type": "string"
+          },
+          "unassigned": {
+            "description": "When true, returns only rows with no assignee. GitHub pull requests always have one: their author",
+            "type": "boolean"
           }
         },
         "required": [
@@ -430,7 +442,7 @@
     {
       "name": "update_task_state",
       "title": "Update Task State",
-      "description": "Requires taskId from a list_tasks or list_project_tasks response. Updates the task to notStarted, inProgress, or complete; complete records resolution and the other states clear it. Uses the same task access as list_tasks. Organization guests cannot change state when the task is linked to an external ticket. Linear and GitHub use fixed state mappings (GitHub keeps inProgress issues open); Jira matches status categories and fails synchronization when no unambiguous transition is available. The response reflects local task state. If export enqueueing fails after local persistence, the tool reports an error; repeating the same state safely retries enqueueing.",
+      "description": "Requires taskId from a list_tasks or list_project_tasks response. Updates the task to notStarted, inProgress, or complete; complete records resolution and the other states clear it. Uses the same task access as list_tasks. Organization guests cannot change state when the task is linked to an external ticket. The new state is also sent to the task's linked Linear, Jira and GitHub tickets in the background, usually within seconds: Linear and GitHub use fixed state mappings (GitHub keeps inProgress issues open), and Jira moves an issue only when exactly one transition leads to the matching status category. The response lists the linked tickets, each with stateSync, which is pending until its update finishes; list_tasks and list_project_tasks show each ticket's latest stateSync (updated, alreadyMatched, held, or failed with a reason and a message for the user); alreadyMatched also covers a ticket someone moved to the matching status by hand. The response includes the task's displayId and Task Details `url`. If export enqueueing fails after local persistence, the tool reports an error; repeating the same state retries the enqueue and sends the state to the tickets again.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -456,6 +468,153 @@
       },
       "annotations": {
         "title": "Update Task State",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "create_task",
+      "title": "Create Task",
+      "description": "Requires organizationId and projectId from the same project object in a list_projects response. Creates a notStarted internal task in that active project, which you must belong to. The task is visible to the project's members. Does not create an external ticket. Repeating a call creates another task. The response includes the task's displayId and Task Details `url`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The organizationId field from the project object in list_projects"
+          },
+          "projectId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from the same project object in list_projects"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Task title, up to 500 characters"
+          },
+          "notes": {
+            "description": "Optional task notes, up to 10,000 characters",
+            "type": "string",
+            "maxLength": 10000
+          },
+          "dueDate": {
+            "description": "Optional due date as a YYYY-MM-DD calendar date in the user's local calendar, or null for none",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "organizationId",
+          "projectId",
+          "title"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Create Task",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "link_action_item_to_task",
+      "title": "Link Action Item to Task",
+      "description": "Requires actionItemId from list_action_items or get_meeting_outcome and taskId from list_tasks or list_project_tasks. Links a meeting action item to an existing task in one of the projects the action item's meeting is linked to (projects in get_meeting_outcome): the action item's completion then follows the task, and the task lists the meeting as a source. The link is recorded in the task's history in Empwr.ai; the task's title, state and assignees don't change. Repeating the call for the same pair changes nothing and returns changed: false. The response includes the task's displayId and Task Details `url`. Refuses an action item that is already linked to another task, and names that task when the caller can see it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          },
+          "taskId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each task object in a list_tasks or list_project_tasks response"
+          }
+        },
+        "required": [
+          "actionItemId",
+          "taskId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Link Action Item to Task",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "complete_action_item",
+      "title": "Complete Action Item",
+      "description": "Requires actionItemId from a list_action_items or get_meeting_outcome response. Marks a meeting action item done by completing the task it's linked to. An action item with no linked task gets a completed task of its own, in no project, that records it as done; link_action_item_to_task makes an item follow an existing task instead. Works on any action item in a meeting the caller can open, whoever it's assigned to. The linked task changes for everyone, and its new state is sent to its linked Linear, Jira or GitHub tickets in the background, usually within seconds. Refuses when a linked task is in a project the caller isn't a member of, and then changes nothing. Organization guests can't change an item whose task is linked to a ticket. Repeating the call changes no task and returns changed: false. Returns the item's status and its linked tasks the caller can see, each with its url and its linked tickets. Each ticket has stateSync, which is pending until its update finishes; list_tasks and list_project_tasks show each ticket's latest stateSync (updated, alreadyMatched, held, or failed with a reason and a message for the user). A repeated call sends the complete state to the linked tickets again.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          }
+        },
+        "required": [
+          "actionItemId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Complete Action Item",
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "reopen_action_item",
+      "title": "Reopen Action Item",
+      "description": "Requires actionItemId from a list_action_items or get_meeting_outcome response. Reopens a meeting action item by moving its completed linked tasks back to notStarted; linked tasks in other states don't change, and their tickets keep their latest stateSync. Works on any action item in a meeting the caller can open, whoever it's assigned to. The linked task changes for everyone, and its new state is sent to its linked Linear, Jira or GitHub tickets in the background, usually within seconds. Refuses when a linked task is in a project the caller isn't a member of, and then changes nothing. Organization guests can't change an item whose task is linked to a ticket. Repeating the call changes no task and returns changed: false. Returns the item's status and its linked tasks the caller can see, each with its url and its linked tickets. Each ticket has stateSync, which is pending until its update finishes; list_tasks and list_project_tasks show each ticket's latest stateSync (updated, alreadyMatched, held, or failed with a reason and a message for the user).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "actionItemId": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The id field from each action item object in a list_action_items or get_meeting_outcome response"
+          }
+        },
+        "required": [
+          "actionItemId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Reopen Action Item",
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": true,
