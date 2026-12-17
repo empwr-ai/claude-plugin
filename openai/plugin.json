@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "empwr",
+  "description": "Live project status, your open tasks and meeting decisions from Empwr.ai in your conversation, and changes to your projects and tasks when you ask. Empwr.ai builds and manages your project plan from what actually happened.",
+  "author": {
+    "name": "Empwr.ai, Inc.",
+    "email": "help@empwr.ai",
+    "url": "https://www.empwr.ai"
+  },
+  "license": "MIT",
+  "keywords": [
+    "AI project management",
+    "project management",
+    "project status",
+    "meetings",
+    "action items",
+    "Linear",
+    "Jira",
+    "GitHub"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Empwr.ai",
+        "shortDescription": "Live project status and tasks",
+        "longDescription": "Empwr.ai is AI project management that builds the project plan from what actually happened. It joins your team's meetings, reads the documents, Slack and Microsoft Teams conversations, and Jira, Linear, and GitHub tickets you connect to a project, and keeps each project's live status, milestones, risks, and tasks up to date, without anyone having to write the update. This app brings that context into your conversation and lets you act on it.\n\nWhat you can ask about\n\nProjects you belong to: goal, members, milestones, the latest status report, active and resolved risks, uploaded documents and links to Google Drive and SharePoint files, linked Slack and Microsoft Teams threads, email forwarded to the project, and linked Jira and Linear issues and GitHub issues and pull requests.\n\nMeetings you have access to: AI-generated summaries, decisions, action items, risks, issues, and open questions. Full transcripts are available too, unless the meeting's owner has hidden them.\n\nYour work: tasks, with status, assignees, and due dates, and the action items from your meetings.\n\nWhat you can change\n\nProjects: create a project, edit its name or goal, and link or unlink meetings.\n\nTasks: create a task, edit its title, notes, or due date, assign it to a teammate or clear the assignee, and mark it not started, in progress, or complete. State changes are also sent to a linked Jira, Linear, or GitHub ticket. Other task edits stay in Empwr.ai.\n\nRisks: resolve a project risk with an optional note, or reopen it.\n\nExample requests\n\n\"What's the current status of my most active project — blockers, risks, and open Jira/Linear tickets?\"\n\"What action items came out of my meetings this week that I haven't finished?\"\n\"What decisions and open questions came out of this week's product reviews?\"\n\nPermissions\n\nEvery request runs as you, with the same project and meeting access you have in Empwr.ai, and changes are recorded under your name. The app cannot delete projects, tasks, or meetings.\n\nRequirements\n\nAn Empwr.ai account that is a member of an organization. Meeting data comes from meetings Empwr.ai has joined through a connected calendar. Ticket, Slack, Microsoft Teams, and document data appear for projects where those sources are connected.",
+        "developerName": "Empwr.ai, Inc.",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.empwr.ai",
+        "supportURL": "https://help.empwr.ai",
+        "privacyPolicyURL": "https://www.empwr.ai/privacy-policy",
+        "termsOfServiceURL": "https://www.empwr.ai/terms",
+        "defaultPrompt": [
+          "What's the current status of my most active project — blockers, risks, and open Jira or Linear tickets?",
+          "What's on my plate this week? Anything overdue?",
+          "What decisions and open questions came out of this week's product reviews?"
+        ],
+        "brandColor": "#16044B",
+        "composerIcon": "./assets/composer-icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

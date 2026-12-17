@@ -1,6 +1,8 @@
-# Empwr.ai plugin for Claude
+# Empwr.ai plugin for Claude and other AI assistants
 
-The plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does and how it handles your data. [How to set up and use the Empwr.ai plugin for Claude](https://help.empwr.ai/en/articles/18773992-how-to-set-up-and-use-the-empwr-ai-plugin-for-claude) covers setup.
+The Claude plugin is in [`plugin/`](plugin/). Its [README](plugin/README.md) covers what it does and how it handles your data. [How to set up and use the Empwr.ai plugin for Claude](https://help.empwr.ai/en/articles/18773992-how-to-set-up-and-use-the-empwr-ai-plugin-for-claude) covers setup.
+
+The OpenAI plugin for ChatGPT and Codex is built from [`openai/`](openai/) and the same skills, at each release tag. [docs/openai.md](docs/openai.md) covers it.
 
 ## Writing skills
 
@@ -40,6 +42,19 @@ scripts/eval.sh --runs 1
 `claude plugin eval` reads cases only from inside the plugin folder, so the script runs against a copy of `plugin/` and `evals/` in `build/empwr/`. Results are copied back to `evals/results/`, which git ignores.
 
 CI validates the plugin, checks that `plugin/` holds only file types the directory accepts and that no skill names an AI host, and checks that no internal hostnames, internal paths, real IDs or internal email addresses reach this repository. The evals run on pushes to `main` that change `plugin/`, `evals/`, `scripts/eval.sh`, the pinned Claude Code version or the eval job's steps, with a short-lived token from workload identity federation, so the repository stores no API key.
+
+## Releases
+
+A release is a tag `vX.Y.Z` on `main`, where `X.Y.Z` is the version in `plugin/.claude-plugin/plugin.json`. Claude's directory doesn't use tags: it publishes `plugin/` from `main`. For each tag, the Release workflow builds the OpenAI package, `empwr-X.Y.Z.zip`, and attaches it to the tag's GitHub release. Other hosts take the skills from a tag. Tags never move.
+
+Build and check the OpenAI package from a commit or a tag. CI does this on every pull request:
+
+```bash
+scripts/build-openai.sh
+scripts/build-openai.sh v1.0.6
+```
+
+[docs/openai.md](docs/openai.md) covers the version scheme, what the build checks and how to tag a release.
 
 ## License
 

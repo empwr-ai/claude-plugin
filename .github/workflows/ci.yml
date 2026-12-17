@@ -28,6 +28,14 @@ jobs:
       - run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
       - run: claude plugin validate --strict plugin
 
+  # Builds the OpenAI package from this commit and checks it against OpenAI's rules, so a
+  # change that would break the next release fails here rather than on the tag.
+  openai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build-openai.sh HEAD
+
   hygiene:
     runs-on: ubuntu-latest
     steps:
