@@ -45,7 +45,7 @@ CI validates the plugin, checks that `plugin/` holds only file types the directo
 
 ## Releases
 
-A release is a tag `vX.Y.Z` on `main`, where `X.Y.Z` is the version in `plugin/.claude-plugin/plugin.json`. Claude's directory doesn't use tags: it publishes `plugin/` from `main`. For each tag, the Release workflow builds the OpenAI package, `empwr-X.Y.Z.zip`, and attaches it to the tag's GitHub release. Other hosts take the skills from a tag. Tags never move.
+A release is a tag `vX.Y.Z` on `main`, and each version number names one release on every host. For each tag, the Release workflow builds the OpenAI package, `empwr-X.Y.Z.zip`, and attaches it to the tag's GitHub release. A tag that names the version in `plugin/.claude-plugin/plugin.json` is also a Claude release: the workflow moves the `release` branch to it, and Claude's directory publishes `plugin/` from that branch, so merging to `main` publishes nothing. A newer tag with `plugin/` unchanged is an OpenAI-only release, for changes to `openai/` alone. Other hosts take the skills from a tag. Tags never move.
 
 Build and check the OpenAI package from a commit or a tag. CI does this on every pull request:
 

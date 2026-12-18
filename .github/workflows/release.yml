@@ -1,9 +1,10 @@
 name: Release
 
-# A release is a tag vX.Y.Z on main, where X.Y.Z is the version in
-# plugin/.claude-plugin/plugin.json. This builds the OpenAI package (ChatGPT and Codex)
-# from that commit and attaches it to the tag's GitHub release. Claude's directory doesn't
-# use tags: it publishes plugin/ from main.
+# A release is a tag vX.Y.Z on main, and each version number names one release on every
+# host (docs/openai.md, "Versions and releases"). Every tag builds the OpenAI package
+# (ChatGPT and Codex) and attaches it to the tag's GitHub release. A tag that names the
+# version in plugin/.claude-plugin/plugin.json is also a Claude release: it moves the
+# release branch, which Claude's directory follows. A newer tag is an OpenAI-only release.
 on:
   push:
     tags: ['v*']
@@ -27,7 +28,14 @@ jobs:
             echo "::error::$GITHUB_REF_NAME points at $commit, which isn't on main."
             exit 1
           fi
-      # The build also refuses a tag that doesn't name the plugin version at its commit.
+      - name: The tag is the newest release
+        run: |
+          newest=$(git tag -l 'v*' --sort=-v:refname | head -n 1)
+          if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::$newest is newer than $GITHUB_REF_NAME. A release takes a version newer than every tag."
+            exit 1
+          fi
+      # The build also checks the tag against the plugin version at its commit.
       - name: Build the OpenAI package
         run: scripts/build-openai.sh "$GITHUB_REF_NAME"
       # A release that already exists means the tag was moved or pushed again. Hosts pin a
@@ -41,9 +49,35 @@ jobs:
             exit 1
           fi
           version=${GITHUB_REF_NAME#v}
+          plugin_version=$(git show "$GITHUB_REF_NAME:plugin/.claude-plugin/plugin.json" | jq -r .version)
+          if [ "$version" = "$plugin_version" ]; then
+            claude="Claude's directory publishes plugin/ at this tag."
+          else
+            claude="OpenAI-only release: the skills are those of v$plugin_version, and Claude stays on $plugin_version."
+          fi
           gh release create "$GITHUB_REF_NAME" \
             "build/openai/empwr-$version.zip" "build/openai/empwr-$version.zip.sha256" \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
-            --notes "empwr-$version.zip is the OpenAI plugin package for ChatGPT and Codex, built from openai/ and plugin/skills/ at this tag. Upload it at platform.openai.com/plugins. Claude's directory publishes plugin/ from main."
+            --notes "empwr-$version.zip is the OpenAI plugin package for ChatGPT and Codex, built from openai/ and plugin/skills/ at this tag. Upload it at platform.openai.com/plugins. $claude"
+
+  # Needs the build, which refuses a tag that doesn't fit the plugin version. A plain push
+  # only fast-forwards, so it fails if release has moved anywhere but behind the tag.
+  claude:
+    needs: openai
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move the release branch to a Claude release
+        run: |
+          plugin_version=$(git show "$GITHUB_REF_NAME:plugin/.claude-plugin/plugin.json" | jq -r .version)
+          if [ "$GITHUB_REF_NAME" != "v$plugin_version" ]; then
+            echo "OpenAI-only release: Claude stays on $plugin_version."
+            exit 0
+          fi
+          git push origin "$(git rev-parse "$GITHUB_REF_NAME^{commit}"):refs/heads/release"
