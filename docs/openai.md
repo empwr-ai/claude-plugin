@@ -4,7 +4,7 @@ OpenAI lists a plugin once, in a directory that ChatGPT and Codex share. Our plu
 
 | In the ZIP | From |
 | --- | --- |
-| `plugin.json` | `openai/plugin.json`, plus `version` from `plugin/.claude-plugin/plugin.json` at the tag |
+| `plugin.json` | `openai/plugin.json`, plus `version` from the tag |
 | `mcp.json` | `openai/mcp.json` |
 | `assets/logo.png`, `assets/composer-icon.png` | `openai/assets/` |
 | `skills/<name>/SKILL.md` | `plugin/skills/`, unchanged |
@@ -22,23 +22,27 @@ Checked against OpenAI's docs on 2026-12-15. The rules below and in `scripts/ope
 
 ## Versions and releases
 
-- **One version for every host.** A release is a tag `vX.Y.Z` on `main`, where `X.Y.Z` is the version in `plugin/.claude-plugin/plugin.json` at that commit. `openai/plugin.json` has no `version` of its own: the build writes in the tag's.
-- **Claude doesn't use tags.** Claude's directory publishes `plugin/` from `main` within minutes of a merge.
-- **OpenAI needs a new version for every upload.** A change to `openai/` alone, such as listing copy, still needs a version bump in `plugin/.claude-plugin/plugin.json`. That bump becomes a Claude version with no text change.
-- **The Release workflow** (`.github/workflows/release.yml`) runs on each `v*` tag. It refuses a tag that isn't on `main` or doesn't name the plugin version, builds `empwr-X.Y.Z.zip` with a SHA-256 file, and attaches both to the tag's GitHub release. It also refuses to replace a release that already exists, because hosts pin a tag's commit.
+- **Each version number names one release, on every host.** A release is a tag `vX.Y.Z` on `main`, newer than every earlier tag. A host that a release doesn't change skips its number. `openai/plugin.json` has no `version` of its own: the build writes in the tag's.
+- **A Claude release** is a tag that names the version in `plugin/.claude-plugin/plugin.json` at its commit. Claude's directory publishes `plugin/` at that tag, and OpenAI can take the same number.
+- **An OpenAI-only release** is a tag newer than that version, for a change to `openai/` alone, such as listing copy, review test cases or release notes. Nothing in `plugin/` may have changed since the tag of the plugin version, so the ZIP ships that Claude release's skills unchanged. Claude stays on that release and never gets the number. For example, `v1.0.7` can ship the skills of `v1.0.6` with new review details; Claude's next release is then 1.0.8.
+- **Claude's directory follows the `release` branch, not `main`.** It scans every commit pushed to the branch it tracks, even one that leaves `plugin/` alone: on 2026-12-17 the merges of PRs 14 and 15 each became a 1.0.6 version in Claude's developer portal. The Release workflow moves `release` forward to each Claude release; never push it by hand. Merges to `main` publish nothing. The plugin's **Tracked branch or tag** setting, on its Settings tab in the portal, is `release`.
+- **OpenAI needs a new version for every upload.** OpenAI warns before it takes the published version again (`plugin_version_unchanged`); our releases never reuse a number.
+- **The Release workflow** (`.github/workflows/release.yml`) runs on each `v*` tag. It refuses a tag that isn't on `main`, isn't the newest, or doesn't fit the plugin version as above. It builds `empwr-X.Y.Z.zip` with a SHA-256 file and attaches both to the tag's GitHub release, refusing to replace a release that already exists, because hosts pin a tag's commit. For a Claude release, it then fast-forwards `release` to the tag.
+- **CI keeps the numbers unique.** On every pull request, the build fails if the plugin version changes to one that isn't newer than the latest tag, such as 1.0.7 after an OpenAI-only `v1.0.7`.
 - **Not every tag goes to OpenAI.** Each skill change needs a new OpenAI review, so batch skill changes and upload only the tags worth a review.
-- **Tags never move.** Protect `v*` tags with a repository ruleset that blocks updates and deletions.
+- **Tags never move.** Protect `v*` tags with a repository ruleset that blocks updates and deletions. Protect `release` with one that blocks deletion and force pushes, and lets the Release workflow push.
 
-To release the version on `main`:
+To release, tag `main` with the next version. That's the plugin version if a merged pull request raised it past the newest tag, which makes a Claude release. Otherwise it's the newest tag plus one, an OpenAI-only release.
 
 ```bash
-git fetch origin
-jq -r .version <(git show origin/main:plugin/.claude-plugin/plugin.json)   # say it prints 1.0.6
-git tag v1.0.6 origin/main
-git push origin v1.0.6
+git fetch origin --tags
+jq -r .version <(git show origin/main:plugin/.claude-plugin/plugin.json)   # the plugin version
+git tag -l 'v*' --sort=-v:refname | head -n 1                              # the newest tag
+git tag v1.0.7 origin/main
+git push origin v1.0.7
 ```
 
-To build and check without a tag (CI does this on every pull request):
+To build and check a commit or a tag (CI builds `HEAD` on every pull request):
 
 ```bash
 scripts/build-openai.sh            # HEAD
@@ -77,17 +81,3 @@ The portal runs its own checks after upload, including a skill safety scan that 
 - **Review cases, the demo recording URL and release notes.** These can go in `extensions["com.openai"].review` and `.publication`, which imports them read-only. A ZIP that leaves them out keeps what the portal has. An initial submission needs exactly five positive cases, three negative cases, a demo recording URL and release notes.
 - **Reviewer credentials.** They're entered in the portal's review details, never in the package.
 - **The domain verification token.** It's served from `/.well-known/openai-apps-challenge` on `app.empwr.ai`.
-
-## Does a push outside `plugin/` create a Claude version?
-
-Claude's directory follows `main`, and its checks read only `plugin/`. Until a push that leaves `plugin/` alone has been seen, we don't know whether such a push creates a new Claude version or review.
-
-**To find out:**
-
-1. Merge a change outside `plugin/` on its own, not next to a plugin change.
-2. Check the plugin's version history in Claude's developer portal for the next 30 minutes, along with the publisher's email.
-
-**What we do with the answer:**
-
-- **A new version or review appears:** before anything else merges, create a `release` branch at the latest tag, and point Claude's directory at it. From then on, `release` only fast-forwards to release tags, so Claude publishes only tagged versions.
-- **Nothing appears:** Claude keeps following `main`.
